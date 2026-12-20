@@ -2,6 +2,8 @@
 
 require 'config.php';
 requireLogin();
+$repairEntry = ($_GET['intent'] ?? null) === 'repair'
+    && userHasRole($_SESSION['user'] ?? [], 'customer');
 
 $message = '';
 $properties = apiRequest('GET', '/properties');
@@ -95,7 +97,7 @@ $pageTitle = 'Post a Job';
 include 'header.php';
 ?>
 
-<h1>Post a Job</h1>
+<h1><?= $repairEntry ? 'Request a repair' : 'Post a Job' ?></h1>
 <p class="tf-page-intro">Start with the property and a clear description. After saving, you can add photos without creating an abandoned draft record.</p>
 
 <?= $message ?>
@@ -105,7 +107,7 @@ include 'header.php';
         <div class="tf-empty-state-icon" aria-hidden="true">+</div>
         <h2>Add a property first</h2>
         <p>Every job needs a saved address so estimates, messages, and repair history stay connected.</p>
-        <a class="tf-button" href="add_property.php">Add Property</a>
+        <a class="tf-button" href="<?= $repairEntry ? 'add_property.php?intent=repair' : 'add_property.php' ?>">Add Property</a>
     </section>
 <?php else: ?>
     <form method="POST" class="tf-card">

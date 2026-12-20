@@ -2,6 +2,8 @@
 
 require 'config.php';
 requireLogin();
+$repairEntry = ($_GET['intent'] ?? null) === 'repair'
+    && userHasRole($_SESSION['user'] ?? [], 'customer');
 
 $message = '';
 
@@ -28,7 +30,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($httpCode >= 200 && $httpCode < 300 && $propertyId > 0) {
             $_SESSION['flash_success'] = 'Property saved. You can add photos or authorized users below.';
-            header('Location: edit_property.php?id=' . $propertyId);
+            if ($repairEntry) {
+                $_SESSION['flash_success'] = 'Property saved. Describe the repair you need.';
+                header('Location: add_job.php?intent=repair');
+            } else {
+                header('Location: edit_property.php?id=' . $propertyId);
+            }
             exit;
         }
 
@@ -43,7 +50,7 @@ include 'header.php';
 ?>
 
 <h1>Add Property</h1>
-<p class="tf-page-intro">Save the address first. After it is created, TrustFix will take you to the property page where you can add photos and authorized users.</p>
+<p class="tf-page-intro"><?= $repairEntry ? 'Save the address first, then continue to your repair request.' : 'Save the address first. After it is created, TrustFix will take you to the property page where you can add photos and authorized users.' ?></p>
 
 <?= $message ?>
 
@@ -76,7 +83,7 @@ include 'header.php';
 
     <div class="tf-actions">
         <button type="submit">Save Property</button>
-        <a class="tf-button tf-button-secondary" href="list_properties.php">Cancel</a>
+        <a class="tf-button tf-button-secondary" href="<?= $repairEntry ? 'add_job.php?intent=repair' : 'list_properties.php' ?>">Cancel</a>
     </div>
 </form>
 

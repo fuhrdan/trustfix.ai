@@ -16,6 +16,8 @@ use App\Models\Review;
 use App\Models\User;
 use App\Services\LifecycleNotificationService;
 use App\Services\PaymentAgreementService;
+use App\Services\AppointmentService;
+use App\Models\JobAppointment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -117,6 +119,8 @@ class AdminDashboardController extends Controller
             ], 422);
         }
 
+        abort_if(JobAppointment::query()->where('customer_id', $user->id)
+            ->orWhere('contractor_id', $user->id)->exists(), 409, 'Accounts with visit history cannot be deleted.');
         $user->delete();
 
         return response()->json([
@@ -468,6 +472,10 @@ class AdminDashboardController extends Controller
             $job->fill($validated);
             if ($job->isDirty(PaymentAgreementService::RESERVED_JOB_FIELDS)) {
                 app(PaymentAgreementService::class)->assertJobTermsEditable((int) $job->id);
+            }
+            if ($previousStatus !== $job->status &&
+                in_array($job->status, ['completed', 'cancelled', 'posted', 'requested'], true)) {
+                app(AppointmentService::class)->close($job, auth('api')->user(), $job->status);
             }
             $job->save();
 

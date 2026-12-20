@@ -1,0 +1,29 @@
+/* M1 brand foundation. Shared across landing and existing application.
+   Scope only visual rules; preserve current mobile and existing page layouts. */
+:root {
+    --tf-m1-ink: #11283c;
+    --tf-m1-primary: #145c9e;
+    --tf-m1-primary-hover: #104b81;
+    --tf-m1-accent: #4ea8de;
+    --tf-m1-subtle: #edf5fa;
+    --tf-m1-muted: #466072;
+    --tf-m1-line: #d6e3eb;
+    --tf-m1-surface: #ffffff;
+    --tf-m1-focus: #005da6;
+    --tf-m1-radius: 14px;
+}
+body:not(.tf-home) {
+    --tf-blue-dark: var(--tf-m1-primary);
+    --tf-page-bg: #f5f8fb;
+    --tf-text: var(--tf-m1-ink);
+    --tf-border: var(--tf-m1-line);
+}
+body:not(.tf-home) .tf-top-nav { background: #10283c; border-bottom-color: var(--tf-m1-accent); box-shadow: 0 3px 16px #10283c1a; }
+body:not(.tf-home) .tf-brand-name { color: white; letter-spacing: -.5px; }
+body:not(.tf-home) .tf-brand-name span { color: #8ad0f7; }
+body:not(.tf-home) .tf-card { border-radius: var(--tf-m1-radius); }
+body:not(.tf-home) .tf-m1-auth { max-width: 630px; }
+body:not(.tf-home) .tf-m1-auth h1 { letter-spacing: -.035em; margin-top: 0; }
+body:not(.tf-home) .tf-m1-auth form:not(.tf-nav-logout) { background: white; border: 1px solid var(--tf-m1-line); border-radius: var(--tf-m1-radius); box-shadow: 0 8px 30px #10283c08; padding: clamp(18px, 4vw, 30px); }
+body:not(.tf-home) .tf-m1-auth form button[type=submit] { min-height: 46px; }
+body:not(.tf-home) .tf-m1-auth a:focus-visible { outline: 3px solid var(--tf-m1-focus); outline-offset: 3px; }

@@ -6,6 +6,7 @@ if (!headers_sent()) {
 }
 
 require 'config.php';
+require_once __DIR__ . '/repair_intent.php';
 
 $token = trim((string)($_GET['token'] ?? ''));
 $error = '';
@@ -22,7 +23,7 @@ if (!preg_match('/^[A-Za-z0-9_-]{32,128}$/', $token)) {
         $_SESSION['jwt_token'] = $result['token'];
         $_SESSION['user'] = $result['user'] ?? [];
         $_SESSION['flash_success'] = 'You are signed in with Crane.';
-        header('Location: dashboard.php');
+        header('Location: ' . tfAfterSignIn($_SESSION['user'] ?? []));
         exit;
     }
 

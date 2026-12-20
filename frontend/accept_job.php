@@ -20,8 +20,8 @@ if (!$jobId) {
 $result = apiRequest('POST', '/jobs/' . $jobId . '/accept');
 
 if (($result['_http_code'] ?? 500) >= 200 && ($result['_http_code'] ?? 500) < 300) {
-    $_SESSION['flash_success'] = 'Job accepted successfully. It has been moved to My Jobs.';
-    header('Location: my_jobs.php');
+    $_SESSION['flash_success'] = 'Job accepted. Propose a visit time, or start work now if you are ready.';
+    header('Location: schedule_job.php?id=' . $jobId);
     exit;
 }
 

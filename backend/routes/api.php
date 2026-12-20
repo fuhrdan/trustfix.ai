@@ -74,6 +74,34 @@ Route::prefix('/partner/v1')->middleware(['partner.auth'])->group(function () {
         ->middleware('partner.scope:service_requests:schedule');
 });
 
+// M3 contract. Use separate credentials containing only integration:* scopes.
+Route::prefix('/partner/v2')->middleware(['throttle:120,1,trustfix-v2-ip','partner.auth:v2', \App\Http\Middleware\EnsurePartnerV2Enabled::class])->group(function () {
+    $v2 = \App\Http\Controllers\PartnerV2Controller::class;
+    Route::get('/capabilities', [$v2, 'capabilities']);
+    Route::get('/services', [$v2, 'services'])->middleware('partner.scope:integration:read');
+    Route::get('/service-requests', [$v2, 'index'])->middleware('partner.scope:integration:read');
+    Route::post('/service-requests', [$v2, 'store'])->middleware('partner.scope:integration:write');
+    Route::get('/service-requests/{externalRequestId}', [$v2, 'show'])->middleware('partner.scope:integration:read');
+    Route::get('/service-requests/{externalRequestId}/appointments', [$v2, 'appointments'])
+        ->middleware('partner.scope:integration:appointments:read');
+    Route::get('/service-requests/{externalRequestId}/appointment-intents', [$v2, 'intents'])
+        ->middleware('partner.scope:integration:appointments:read');
+    Route::post('/service-requests/{externalRequestId}/appointment-intents', [$v2, 'requestAppointment'])
+        ->middleware('partner.scope:integration:appointments:request,integration:appointments:read');
+    Route::get('/service-requests/{externalRequestId}/events', [$v2, 'events'])->middleware('partner.scope:integration:read');
+});
+
+// Personal OAuth calendar routes deliberately separate from the administrator
+// audit-input logger: authorization codes and state must never be stored there.
+Route::prefix('/calendar/connections')->middleware(['auth:api','account.active','throttle:30,1,trustfix-calendar-connect'])->group(function () {
+    $controller = \App\Http\Controllers\CalendarConnectionController::class;
+    Route::get('/', [$controller,'index']);
+    Route::post('/{provider}/start', [$controller,'start']);
+    Route::post('/{provider}/finish', [$controller,'finish']);
+    Route::post('/{provider}/disconnect', [$controller,'disconnect']);
+    Route::post('/{provider}/sync', [$controller,'sync']);
+});
+
 // Protected routes
 Route::middleware(['auth:api', 'account.active', AdminAuditMiddleware::class])->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
@@ -94,6 +122,15 @@ Route::middleware(['auth:api', 'account.active', AdminAuditMiddleware::class])->
     Route::get('/jobs/nearby', [JobController::class, 'nearbyHandymen']);
     Route::get('/jobs/{id}', [JobController::class, 'show']);
     Route::get('/jobs/{id}/workspace', [JobWorkspaceController::class, 'show']);
+
+    Route::middleware('throttle:60,1,trustfix-scheduling')->group(function () {
+        Route::get('/calendar/appointments', [\App\Http\Controllers\AppointmentController::class, 'calendar']);
+        Route::get('/jobs/{id}/appointments', [\App\Http\Controllers\AppointmentController::class, 'show'])->whereNumber('id');
+        Route::post('/jobs/{id}/appointments', [\App\Http\Controllers\AppointmentController::class, 'store'])->whereNumber('id');
+        Route::post('/jobs/{id}/appointments/start-next', [\App\Http\Controllers\AppointmentController::class, 'startNext'])->whereNumber('id');
+        Route::post('/jobs/{id}/appointments/{appointmentId}/{action}', [\App\Http\Controllers\AppointmentController::class, 'action'])
+            ->whereNumber(['id', 'appointmentId'])->where('action', 'confirm|reschedule|cancel|finish');
+    });
     Route::get('/jobs/{id}/messages', [JobWorkspaceController::class, 'messages']);
     Route::post('/jobs/{id}/messages', [JobWorkspaceController::class, 'storeMessage']);
     Route::get('/jobs/{id}/activities', [JobWorkspaceController::class, 'activities']);
@@ -174,6 +211,7 @@ Route::middleware(['auth:api', 'account.active', AdminAuditMiddleware::class])->
         Route::get('/admin/partner-clients', [AdminPartnerIntegrationController::class, 'index']);
         Route::post('/admin/partner-clients', [AdminPartnerIntegrationController::class, 'store']);
         Route::put('/admin/partner-clients/{id}', [AdminPartnerIntegrationController::class, 'update']);
+        Route::post('/admin/partner-clients/{id}/activation', [AdminPartnerIntegrationController::class, 'activation']);
         Route::post('/admin/partner-clients/{id}/rotate-api-token', [AdminPartnerIntegrationController::class, 'rotateApiToken']);
         Route::post('/admin/partner-clients/{id}/rotate-webhook-secret', [AdminPartnerIntegrationController::class, 'rotateWebhookSecret']);
         Route::get('/admin/partner-clients/{id}/member-accounts', [AdminPartnerIntegrationController::class, 'memberAccounts']);

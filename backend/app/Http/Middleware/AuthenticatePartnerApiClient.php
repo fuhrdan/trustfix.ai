@@ -12,9 +12,10 @@ use Symfony\Component\HttpFoundation\Response;
 
 class AuthenticatePartnerApiClient
 {
-    public function handle(Request $request, Closure $next): Response
+    public function handle(Request $request, Closure $next, string $version = 'v1'): Response
     {
-        if (! config('partner_api.enabled')) {
+        $flag = $version === 'v2' ? 'partner_api.v2_enabled' : 'partner_api.enabled';
+        if (! config($flag)) {
             return response()->json([
                 'message' => 'The partner API is not enabled.',
             ], 503);

@@ -1,9 +1,16 @@
 <?php
 
 require 'config.php';
+require_once __DIR__ . '/repair_intent.php';
+if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+    tfRememberRepairIntent($_GET['intent'] ?? null);
+    if (($_GET['account'] ?? null) === 'contractor') {
+        tfClearRepairIntent();
+    }
+}
 
 if (!empty($_SESSION['jwt_token'])) {
-    header('Location: dashboard.php');
+    header('Location: ' . tfAfterSignIn($_SESSION['user'] ?? []));
     exit;
 }
 
@@ -28,6 +35,9 @@ $formValues = [
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     requireValidCsrf();
+    if ($isContractor) {
+        tfClearRepairIntent();
+    }
 
     $payload = [
         'name' => $formValues['name'],
@@ -50,7 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         session_regenerate_id(true);
         $_SESSION['jwt_token'] = $result['token'];
         $_SESSION['user'] = $result['user'] ?? [];
-        header('Location: dashboard.php');
+        header('Location: ' . tfAfterSignIn($_SESSION['user'] ?? []));
         exit;
     }
 
@@ -70,6 +80,9 @@ include 'header.php';
 
 <h1><?= $isContractor ? 'Create a Contractor Account' : 'Create an Account' ?></h1>
 
+<?php if (tfHasRepairIntent() && !$isContractor): ?>
+    <p class="tf-page-intro">Create and verify your homeowner account, then sign in to continue your repair request in this browser.</p>
+<?php endif; ?>
 <p class="tf-page-intro">
     <?= $isContractor
         ? 'Create one account for your contractor profile. Your profile remains private and pending until TrustFix reviews and approves it.'

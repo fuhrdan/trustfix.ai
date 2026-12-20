@@ -21,6 +21,8 @@
             'edit_job.php' => 'Edit Job',
             'job_detail.php' => 'Job Details',
             'job_workspace.php' => 'Job Workspace',
+            'calendar.php' => 'Calendar',
+            'schedule_job.php' => 'Schedule a Visit',
             'estimate_job.php' => 'Smart Estimate',
             'contractor_dashboard.php' => 'Contractor Dashboard',
             'estimate_settings.php' => 'Estimate Settings',
@@ -62,6 +64,7 @@
             'Workspace' => [
                 ['href' => 'list_contractors.php', 'label' => 'Contractors'],
                 ['href' => 'my_jobs.php', 'label' => 'My Jobs'],
+                ['href' => 'calendar.php', 'label' => 'Calendar'],
                 ['href' => 'list_properties.php', 'label' => 'Properties'],
             ],
         ];
@@ -94,13 +97,18 @@
             ['href' => 'edit_profile.php', 'label' => 'Profile'],
             ['href' => 'support.php', 'label' => 'Support'],
         ];
-        $mainClasses = trim('container ' . ($pageContainerClass ?? ''));
+        $authPage = in_array($scriptName, ['login.php', 'register.php', 'forgot_password.php', 'reset_password.php'], true);
+        $mainClasses = trim('container ' . ($pageContainerClass ?? '') . ($authPage ? ' tf-m1-auth' : ''));
     ?>
     <meta charset="utf-8">
     <title><?= htmlspecialchars($documentTitle, ENT_QUOTES, 'UTF-8') ?></title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="TF-Style.css?v=20261114-admin-role-view">
     <link rel="stylesheet" href="TF-Mobile.css?v=20261117">
+    <link rel="stylesheet" href="TF-Theme.css?v=m1-010">
+    <?php if (in_array($scriptName, ['calendar.php', 'schedule_job.php'], true)) { ?>
+    <link rel="stylesheet" href="TF-Scheduling.css?v=m2-020">
+    <?php } ?>
 </head>
 
 <body>
@@ -109,9 +117,9 @@
 
 <header class="tf-top-nav">
     <div class="tf-nav-inner">
-        <a class="tf-brand" href="dashboard.php" aria-label="TrustFix Dashboard">
+        <a class="tf-brand" href="<?= $isAuthenticated ? 'dashboard.php' : 'index.php' ?>" aria-label="<?= $isAuthenticated ? 'TrustFix Dashboard' : 'TrustFix Home' ?>">
             <img src="images/7749CCB4-A449-4A1E-961A-6D6A38CE5E12.png" alt="TrustFix logo" class="tf-brand-logo">
-            <span class="tf-brand-name">TrustFix</span>
+            <span class="tf-brand-name">Trust<span>Fix</span></span>
         </a>
 
         <?php if ($isAuthenticated) { ?>

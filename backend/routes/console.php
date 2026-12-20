@@ -122,3 +122,17 @@ Schedule::command('trustfix:escalate-support')
 Schedule::command('trustfix:prune-operations')
     ->dailyAt('07:15')
     ->withoutOverlapping(60);
+
+// M4: a dedicated, bounded command for cPanel cron or a VPS timer. No global
+// schedule:run changes; enabling this does not run unrelated maintenance tasks.
+Artisan::command('trustfix:calendar-sync {--limit=1}', function (\App\Services\CalendarSyncService $sync) {
+    try {
+        $summary=$sync->run((int)$this->option('limit'));
+        $this->info(json_encode($summary, JSON_THROW_ON_ERROR));
+        return $summary['errors'] > 0 ? Command::FAILURE : Command::SUCCESS;
+    } catch (\Throwable $e) {
+        // Never log raw request exceptions, OAuth tokens, calendar contents or SQL bindings.
+        $this->error('Calendar synchronization failed. Review connection status and deployment configuration.');
+        return Command::FAILURE;
+    }
+})->purpose('Reconcile opted-in TrustFix appointments with external calendars');

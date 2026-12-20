@@ -72,7 +72,7 @@ include 'header.php';
     <section class="tf-card" style="margin-bottom:20px;border-left:4px solid var(--tf-blue);">
         <h2>Optional: add photos before estimating</h2>
         <p>Photos can improve the preliminary scope. Upload any useful images below, then continue when you are ready.</p>
-        <a class="tf-button tf-button-success" href="estimate_job.php?id=<?= $jobId ?>&amp;auto=1">Continue to Smart Estimate</a>
+        <a class="tf-button tf-button-success" href="estimate_job.php?id=<?= $jobId ?>">Continue to Smart Estimate</a>
     </section>
 <?php endif; ?>
 

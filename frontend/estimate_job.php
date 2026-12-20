@@ -144,19 +144,7 @@ $job = $bundle['job'] ?? [];
 $estimate = $bundle['estimate'] ?? null;
 $permissions = $bundle['permissions'] ?? [];
 
-if (!empty($_GET['auto']) && !$estimate && !empty($permissions['can_analyze'])) {
-    $autoResponse = apiRequest('POST', "/jobs/$jobId/estimate/analyze", ['answers' => []]);
-    if (estApiSucceeded($autoResponse)) {
-        $_SESSION['flash_success'] = 'TrustFix created the first project analysis. Review any follow-up questions below.';
-        header('Location: estimate_job.php?id=' . $jobId);
-        exit;
-    }
-    $actionError = estApiMessage($autoResponse);
-    $bundle = apiRequest('GET', "/jobs/$jobId/estimate");
-    $job = $bundle['job'] ?? $job;
-    $estimate = $bundle['estimate'] ?? null;
-    $permissions = $bundle['permissions'] ?? $permissions;
-}
+// Legacy auto=1 links are read-only. Analysis requires the existing CSRF-protected POST.
 
 function estMoney($value)
 {
