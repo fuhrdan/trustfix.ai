@@ -19,6 +19,8 @@ use App\Models\Property;
 use App\Models\User;
 use App\Services\LifecycleNotificationService;
 use App\Services\PaymentAgreementService;
+use App\Services\AppointmentService;
+use App\Models\JobAppointment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -465,6 +467,8 @@ class JobController extends Controller
                 return null;
             }
 
+            abort_if((int) $job->customer_id === (int) $user->id, 409,
+                'You cannot accept your own job as its contractor.');
             $job->handyman_id = $user->id;
             $job->status = 'accepted';
             $job->save();
@@ -505,6 +509,7 @@ class JobController extends Controller
             }
 
             app(PaymentAgreementService::class)->assertJobStatusChangeAllowed((int) $job->id, 'in_progress');
+            app(AppointmentService::class)->start($job, $user);
 
             $job->update([
                 'status' => 'in_progress',
@@ -539,6 +544,7 @@ class JobController extends Controller
             }
 
             app(PaymentAgreementService::class)->assertJobStatusChangeAllowed((int) $job->id, 'completed');
+            app(AppointmentService::class)->close($job, $user, 'completed');
 
             $job->update([
                 'status' => 'completed',
@@ -586,6 +592,7 @@ class JobController extends Controller
             }
 
             app(PaymentAgreementService::class)->assertJobStatusChangeAllowed((int) $job->id, 'cancelled');
+            app(AppointmentService::class)->close($job, $user, 'cancelled');
 
             $job->update([
                 'status' => 'cancelled',
@@ -678,6 +685,11 @@ class JobController extends Controller
             app(PaymentAgreementService::class)->assertJobStatusChangeAllowed((int) $job->id, $newStatus);
 
             $previousStatus = $job->status;
+            if ($newStatus === 'in_progress' && $previousStatus === 'accepted' && $isContractor) {
+                app(AppointmentService::class)->start($job, $user);
+            } elseif (in_array($newStatus, ['completed', 'cancelled'], true)) {
+                app(AppointmentService::class)->close($job, $user, $newStatus);
+            }
             $job->update(['status' => $newStatus]);
 
             $description = $user->name
@@ -821,6 +833,7 @@ class JobController extends Controller
             $payment = DB::table('payments')->where('job_id', $job->id)->lockForUpdate()->first(['id']);
             abort_if($agreement !== null || $payment !== null, 409, 'Jobs with payment history cannot be deleted.');
 
+            abort_if(JobAppointment::where('job_id', $job->id)->exists(), 409, 'Jobs with visit history cannot be deleted.');
             $job->delete();
 
             return response()->json([

@@ -2,10 +2,14 @@
 
 require 'config.php';
 require 'login_security_client.php';
+require_once __DIR__ . '/repair_intent.php';
+if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+    tfRememberRepairIntent($_GET['intent'] ?? null);
+}
 
 if (!empty($_SESSION['jwt_token'])) {
 
-    header('Location: dashboard.php');
+    header('Location: ' . tfAfterSignIn($_SESSION['user'] ?? []));
     exit;
 }
 
@@ -50,6 +54,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         session_regenerate_id(true);
 
         $_SESSION['jwt_token'] = $result['token'];
+        // apiRequest uses this request's global JWT; refresh it before the existing OIDC link call.
+        $jwtToken = $result['token'];
 
         $_SESSION['user'] = $result['user'] ?? [];
 
@@ -67,7 +73,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
 
-        header('Location: dashboard.php');
+        header('Location: ' . tfAfterSignIn($_SESSION['user'] ?? []));
         exit;
     }
 
@@ -77,10 +83,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 include 'header.php';
 ?>
 
-<h1>Login</h1>
+<h1>Sign in to TrustFix</h1>
+<p class="tf-page-intro"><?= tfHasRepairIntent()
+    ? 'Sign in to continue your repair request. No visit is booked yet.'
+    : 'Access your properties, repair requests and job updates.' ?></p>
 
 <?php if (!empty($error)) { ?>
-    <div style="color:red;margin-bottom:20px;">
+    <div class="tf-alert tf-alert-error" role="alert">
         <?= htmlspecialchars($error) ?>
     </div>
 <?php } ?>
@@ -100,6 +109,7 @@ include 'header.php';
         type="email"
         name="email"
         placeholder="Email"
+        autocomplete="username"
         required
     >
 
@@ -109,11 +119,12 @@ include 'header.php';
         type="password"
         name="password"
         placeholder="Password"
+        autocomplete="current-password"
         required
     >
 
     <button type="submit">
-        Login
+        Sign in
     </button>
 
 </form>
@@ -131,7 +142,7 @@ include 'header.php';
 
 <p>
     Need an account?
-    <a href="register.php">Register Here</a>
+    <a href="<?= tfHasRepairIntent() ? 'register.php?account=customer&amp;intent=repair' : 'register.php' ?>">Create an account</a>
 </p>
 
 <p>

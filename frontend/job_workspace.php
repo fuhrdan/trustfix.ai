@@ -274,6 +274,9 @@ function wsTitle($text)
             <h2>Quick Actions</h2>
             <div class="workspace-actions">
                 <a href="job_detail.php?id=<?= (int)$job['id'] ?>" style="background:#333;">Details</a>
+                <?php if (!empty($job['handyman_id'])) { ?>
+                    <a href="schedule_job.php?id=<?= (int)$job['id'] ?>" style="background:#13764f;">Visits &amp; Schedule</a>
+                <?php } ?>
                 <a href="estimate_job.php?id=<?= (int)$job['id'] ?>" style="background:#13764f;">Smart Estimate</a>
                 <a href="edit_job.php?id=<?= (int)$job['id'] ?>" style="background:#6c757d;">Edit</a>
                 <?php if ((int) ($currentUser['id'] ?? 0) > 0

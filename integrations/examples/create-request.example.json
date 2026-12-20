@@ -1,0 +1,7 @@
+{
+  "external_request_id": "sandbox-repair-001",
+  "member_id": "wp:25",
+  "service_code": "plumbing",
+  "description": "Synthetic test: inspect a leaking faucet.",
+  "address": "123 Synthetic Test Street, Denver, CO"
+}

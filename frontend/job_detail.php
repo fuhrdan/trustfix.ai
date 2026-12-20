@@ -195,6 +195,10 @@ include 'header.php';
     <?php if (!$isPreview) { ?>
         &nbsp; | &nbsp;
         <a href="job_workspace.php?id=<?= (int)$job['id'] ?>">Open Workspace</a>
+        <?php if (!empty($job['handyman_id'])) { ?>
+            &nbsp; | &nbsp;
+            <a href="schedule_job.php?id=<?= (int)$job['id'] ?>">Visits &amp; Schedule</a>
+        <?php } ?>
         &nbsp; | &nbsp;
         <a href="estimate_job.php?id=<?= (int)$job['id'] ?>">Smart Estimate</a>
     <?php } ?>

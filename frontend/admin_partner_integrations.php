@@ -82,6 +82,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             $_SESSION['flash_error'] = apiMessage($response, 'The credential could not be rotated.');
         }
+    } elseif ($action === 'set_partner_active') {
+        $partnerId = trim((string)($_POST['partner_id'] ?? ''));
+        $active = ($_POST['active'] ?? '') === '1';
+        $response = apiRequest('POST', '/admin/partner-clients/' . rawurlencode($partnerId) . '/activation', [
+            'active' => $active,
+        ]);
+        $_SESSION[!empty($response['partner']) ? 'flash_success' : 'flash_error'] = !empty($response['partner'])
+            ? ($active ? 'Partner credential enabled.' : 'Partner credential disabled.')
+            : apiMessage($response, 'Partner activation could not be changed.');
     } elseif ($action === 'map_member') {
         $partnerId = trim((string)($_POST['partner_id'] ?? ''));
         $response = apiRequest('POST', '/admin/partner-clients/' . rawurlencode($partnerId) . '/member-accounts', [
@@ -183,12 +192,19 @@ include 'header.php';
             <label for="partner_slug">Partner slug</label>
             <input id="partner_slug" name="slug" required maxlength="64" pattern="[a-z0-9][a-z0-9-]*" placeholder="crane">
             <fieldset style="margin:18px 0;"><legend>Permissions</legend>
-                <label><input type="checkbox" name="scopes[]" value="service_requests:read" checked> Read request status and activity</label><br>
-                <label><input type="checkbox" name="scopes[]" value="service_requests:write" checked> Submit service requests</label><br>
-                <label><input type="checkbox" name="scopes[]" value="service_requests:schedule" checked> Record scheduling confirmations</label><br>
-                <label><input type="checkbox" name="scopes[]" value="members:read"> Read member mappings</label>
+                <p><strong>M3 v2 integration (WordPress or other sites)</strong></p>
+                <label><input type="checkbox" name="scopes[]" value="integration:read"> Read requests, catalog and activity events</label><br>
+                <label><input type="checkbox" name="scopes[]" value="integration:write"> Submit mapped-member requests</label><br>
+                <label><input type="checkbox" name="scopes[]" value="integration:appointments:read"> Read actual visits and intent receipts</label><br>
+                <label><input type="checkbox" name="scopes[]" value="integration:appointments:request"> Request an appointment change (does not book)</label>
+                <p><strong>Legacy v1 (separate client only)</strong></p>
+                <label><input type="checkbox" name="scopes[]" value="service_requests:read"> Read legacy request status and activity</label><br>
+                <label><input type="checkbox" name="scopes[]" value="service_requests:write"> Submit legacy service requests</label><br>
+                <label><input type="checkbox" name="scopes[]" value="service_requests:schedule"> Record legacy scheduling metadata</label><br>
+                <label><input type="checkbox" name="scopes[]" value="members:read"> Legacy member mapping scope</label>
+                <p>Select only required permissions. Do not mix v1 and v2 scopes.</p>
             </fieldset>
-            <label for="webhook_url">Status webhook URL <span class="tf-muted">(optional)</span></label>
+            <label for="webhook_url">Legacy v1 status webhook URL <span class="tf-muted">(leave empty for v2)</span></label>
             <input id="webhook_url" name="webhook_url" type="url" maxlength="2048" placeholder="https://partner.example/webhooks/trustfix">
             <button type="submit">Create partner client</button>
         </form>
@@ -225,6 +241,12 @@ include 'header.php';
             <td>Last used: <?= htmlspecialchars(tfIntegrationDate($partner['last_used_at'] ?? null), ENT_QUOTES, 'UTF-8') ?><br><span class="tf-muted">Requests: <?= (int)($partner['service_requests_count'] ?? 0) ?></span></td>
             <td><?= (int)($partner['member_accounts_count'] ?? 0) ?> mapped members</td>
             <td>
+                <form method="POST" style="display:inline-block;margin:0 6px 6px 0;"><?= csrfField() ?>
+                    <input type="hidden" name="integration_action" value="set_partner_active">
+                    <input type="hidden" name="partner_id" value="<?= htmlspecialchars($partner['id'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                    <input type="hidden" name="active" value="<?= !empty($partner['active']) ? '0' : '1' ?>">
+                    <button class="tf-button tf-button-secondary" type="submit"><?= !empty($partner['active']) ? 'Disable client' : 'Enable client' ?></button>
+                </form>
                 <form method="POST" style="display:inline-block;margin:0 6px 6px 0;"><?= csrfField() ?><input type="hidden" name="integration_action" value="rotate_api_token"><input type="hidden" name="partner_id" value="<?= htmlspecialchars($partner['id'] ?? '', ENT_QUOTES, 'UTF-8') ?>"><button class="tf-button tf-button-secondary" type="submit">Rotate API token</button></form>
                 <form method="POST" style="display:inline-block;margin:0;"><?= csrfField() ?><input type="hidden" name="integration_action" value="rotate_webhook_secret"><input type="hidden" name="partner_id" value="<?= htmlspecialchars($partner['id'] ?? '', ENT_QUOTES, 'UTF-8') ?>"><button class="tf-button tf-button-secondary" type="submit">Rotate webhook secret</button></form>
             </td>

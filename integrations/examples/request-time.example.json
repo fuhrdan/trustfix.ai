@@ -1,0 +1,7 @@
+{
+  "external_intent_id": "sandbox-pref-001",
+  "action": "request",
+  "timezone": "America/Denver",
+  "start_local": "2027-01-05T10:00",
+  "end_local": "2027-01-05T11:00"
+}

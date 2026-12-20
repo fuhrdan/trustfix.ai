@@ -7,6 +7,7 @@ use App\Models\PartnerMemberAccount;
 use App\Services\PartnerWebhookService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class AdminPartnerIntegrationController extends Controller
@@ -77,6 +78,17 @@ class AdminPartnerIntegrationController extends Controller
         return response()->json(['partner' => $this->present($client->fresh())]);
     }
 
+    public function activation(Request $request, string $id)
+    {
+        $validated = $request->validate(['active'=>['required','boolean']]);
+        $client = DB::transaction(function () use ($id,$validated) {
+            $client = PartnerApiClient::query()->lockForUpdate()->findOrFail($id);
+            $client->forceFill(['active'=>(bool)$validated['active']])->save();
+            return $client;
+        },3);
+        return response()->json(['partner'=>$this->present($client)]);
+    }
+
     public function rotateApiToken(string $id)
     {
         $client = PartnerApiClient::findOrFail($id);
@@ -127,31 +139,34 @@ class AdminPartnerIntegrationController extends Controller
             'membership_status' => ['nullable', Rule::in(['active', 'inactive'])],
         ]);
 
-        $existing = PartnerMemberAccount::query()
-            ->where('partner_api_client_id', $client->id)
-            ->where('external_member_id', $validated['external_member_id'])
-            ->first();
-        if ($existing && (int) $existing->user_id !== (int) $validated['user_id']) {
+        return DB::transaction(function () use ($client,$validated) {
+            PartnerApiClient::query()->lockForUpdate()->findOrFail($client->id);
+            $existing = PartnerMemberAccount::query()
+                ->where('partner_api_client_id', $client->id)
+                ->where('external_member_id', $validated['external_member_id'])
+                ->first();
+            if ($existing && (int) $existing->user_id !== (int) $validated['user_id']) {
+                return response()->json([
+                    'message' => 'That partner member ID is already linked to another TrustFix account.',
+                ], 409);
+            }
+
+            $membership = PartnerMemberAccount::updateOrCreate(
+                [
+                    'partner_api_client_id' => $client->id,
+                    'external_member_id' => $validated['external_member_id'],
+                ],
+                [
+                    'user_id' => $validated['user_id'],
+                    'membership_status' => $validated['membership_status'] ?? 'active',
+                    'last_confirmed_at' => now(),
+                ]
+            );
+
             return response()->json([
-                'message' => 'That partner member ID is already linked to another TrustFix account.',
-            ], 409);
-        }
-
-        $membership = PartnerMemberAccount::updateOrCreate(
-            [
-                'partner_api_client_id' => $client->id,
-                'external_member_id' => $validated['external_member_id'],
-            ],
-            [
-                'user_id' => $validated['user_id'],
-                'membership_status' => $validated['membership_status'] ?? 'active',
-                'last_confirmed_at' => now(),
-            ]
-        );
-
-        return response()->json([
-            'member_account' => $membership->load('user:id,name,email,account_status'),
-        ], $existing ? 200 : 201);
+                'member_account' => $membership->load('user:id,name,email,account_status'),
+            ], $existing ? 200 : 201);
+        },3);
     }
 
     /** @return array<string,mixed> */
@@ -178,6 +193,11 @@ class AdminPartnerIntegrationController extends Controller
         }
 
         $validated['scopes'] = array_values(array_unique($validated['scopes']));
+        $v2 = array_filter($validated['scopes'], fn(string $scope) => str_starts_with($scope,'integration:'));
+        abort_if(count($v2) > 0 && count($v2) !== count($validated['scopes']), 422,
+            'Create separate clients for v1 and v2; permissions cannot be mixed.');
+        abort_if(count($v2) > 0 && !empty($validated['webhook_url']), 422,
+            'M3 v2 uses pull events. Leave the legacy webhook URL empty.');
 
         return $validated;
     }

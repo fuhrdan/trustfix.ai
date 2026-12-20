@@ -4,7 +4,5 @@ RewriteEngine On
     Require all denied
 </FilesMatch>
 
-RewriteCond %{REQUEST_URI} ^/$
-RewriteRule ^$ /login.php [L,R=302]
-DirectoryIndex login.php
+DirectoryIndex index.php
 Options -Indexes
