@@ -1,0 +1,25 @@
+/* Standalone privacy page matching the M1 public landing theme. */
+.tf-privacy { max-width: 1080px; padding-block: 48px 72px; }
+.tf-privacy-heading { max-width: 800px; margin-bottom: 32px; }
+.tf-privacy-heading h1 { font-size: clamp(36px, 5vw, 56px); letter-spacing: -.045em; line-height: 1.1; margin: 0 0 12px; }
+.tf-privacy-heading > p { color: var(--tf-m1-muted); font-size: 18px; margin: 0 0 22px; }
+.tf-privacy-layout { display: grid; grid-template-columns: minmax(180px, 225px) minmax(0, 1fr); gap: clamp(28px, 5vw, 60px); align-items: start; }
+.tf-privacy-nav { border: 1px solid var(--tf-m1-line); border-radius: 12px; padding: 18px; background: var(--tf-m1-subtle); position: sticky; top: 24px; }
+.tf-privacy-nav h2 { font-size: 16px; margin: 0 0 8px; }
+.tf-privacy-nav a { display: block; padding: 8px 0; font-size: 15px; font-weight: 600; color: var(--tf-m1-primary); text-decoration: none; }
+.tf-privacy-nav a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.tf-privacy-copy section { padding-bottom: 24px; margin-bottom: 24px; border-bottom: 1px solid var(--tf-m1-line); scroll-margin-top: 18px; }
+.tf-privacy-copy section:last-child { border: 0; margin: 0; padding: 0; }
+.tf-privacy-copy h2 { font-size: clamp(21px, 2.4vw, 27px); line-height: 1.25; letter-spacing: -.025em; margin: 0 0 12px; }
+.tf-privacy-copy p, .tf-privacy-copy li { font-size: 16px; line-height: 1.7; overflow-wrap: anywhere; }
+.tf-privacy-copy p { margin: 0 0 12px; }
+.tf-privacy-copy ul { padding-left: 24px; margin: 0 0 14px; }
+.tf-privacy-copy li { margin-bottom: 8px; }
+@media(max-width: 770px) {
+    .tf-privacy { padding-block: 30px 48px; }
+    .tf-privacy-layout { grid-template-columns: 1fr; gap: 24px; }
+    .tf-privacy-nav { position: static; }
+    .tf-privacy-nav a { padding: 9px 0; }
+}
+
+.tf-privacy-heading .tf-policy-version { font-size: 14px; margin: 0; color: var(--tf-m1-muted); }

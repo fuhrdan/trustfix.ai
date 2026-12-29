@@ -1,0 +1,14 @@
+User-agent: *
+Disallow: /
+Allow: /$
+Allow: /index.php$
+Allow: /privacy.php$
+Allow: /terms.php$
+Allow: /refund_policy.php$
+Allow: /TF-Landing.css
+Allow: /TF-Theme.css
+Allow: /TF-Privacy.css
+Allow: /images/
+Allow: /robots.txt$
+Allow: /sitemap.xml$
+Sitemap: https://trustfixhome.com/sitemap.xml

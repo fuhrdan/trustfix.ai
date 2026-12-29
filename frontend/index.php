@@ -126,6 +126,9 @@ function tfLandingEsc($value): string {
             <nav aria-label="Footer navigation">
                 <a href="<?= tfLandingEsc($accountHref) ?>"><?= tfLandingEsc($accountLabel) ?></a>
                 <a href="<?= tfLandingEsc($proHref) ?>"><?= tfLandingEsc($proLabel) ?></a>
+                <a href="privacy.php">Privacy policy</a>
+                <a href="terms.php">Terms of service</a>
+                <a href="refund_policy.php">Refunds and cancellations</a>
                 <a href="mailto:<?= tfLandingEsc(supportEmail()) ?>">Contact</a>
             </nav>
         </div>

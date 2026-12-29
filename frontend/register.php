@@ -231,6 +231,10 @@ include 'header.php';
         required
     >
 
+    <p class="tf-page-intro">Before creating an account, review our <a href="terms.php" target="_blank" rel="noopener noreferrer">Terms of service</a>,
+        <a href="privacy.php" target="_blank" rel="noopener noreferrer">Privacy policy</a> and
+        <a href="refund_policy.php" target="_blank" rel="noopener noreferrer">Refund and cancellation policy</a> (new tabs).</p>
+
     <button type="submit">
         <?= $isContractor ? 'Create Contractor Account' : 'Create Account' ?>
     </button>

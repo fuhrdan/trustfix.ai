@@ -9,6 +9,9 @@
         <?php if (!empty($_SESSION['jwt_token'])): ?>
             <div><a href="support.php" class="tf-footer-email">Support Center</a></div>
         <?php endif; ?>
+        <div><a href="privacy.php" class="tf-footer-email">Privacy policy</a> ·
+            <a href="terms.php" class="tf-footer-email">Terms of service</a> ·
+            <a href="refund_policy.php" class="tf-footer-email">Refunds and cancellations</a></div>
         <div class="tf-footer-copy">Copyright ©2026 All rights reserved | TrustFix</div>
     </div>
 </footer>
