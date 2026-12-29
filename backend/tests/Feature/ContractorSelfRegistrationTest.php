@@ -204,51 +204,26 @@ class ContractorSelfRegistrationTest extends TestCase
     {
         $frontend = dirname(base_path()).'/frontend';
         $registerPath = $frontend.'/register.php';
-        $entryScriptPath = $frontend.'/contractor_registration_entry.js';
         $homepagePath = $frontend.'/index.php';
 
         $this->assertFileExists($registerPath);
-        $this->assertFileExists($entryScriptPath);
         $this->assertFileExists($homepagePath);
 
         $register = file_get_contents($registerPath);
-        $entryScript = file_get_contents($entryScriptPath);
         $homepage = file_get_contents($homepagePath);
 
         $this->assertIsString($register);
-        $this->assertIsString($entryScript);
         $this->assertIsString($homepage);
         $this->assertStringContainsString('name="account_type"', $register);
         $this->assertStringContainsString('name="business_name"', $register);
         $this->assertStringContainsString('name="service_area"', $register);
-        $this->assertStringContainsString(
-            'register.php?account=contractor',
-            $entryScript
-        );
-        $this->assertStringContainsString(
-            'Sign Up as Contractor',
-            $entryScript
-        );
-        $this->assertStringContainsString(
-            '[data-trustfix-contractor-nav-item="true"]',
-            $entryScript
-        );
-        $this->assertStringContainsString(
-            '.header-nav-list',
-            $entryScript
-        );
-        $this->assertStringContainsString(
-            '.header-menu-nav-list .header-menu-nav-wrapper',
-            $entryScript
-        );
-        $this->assertStringContainsString(
-            'MutationObserver',
-            $entryScript
-        );
-        $this->assertStringContainsString(
-            'contractor_registration_entry.js?v=20261112-1',
-            $homepage
-        );
+        // M1 renders the contractor link directly instead of injecting it
+        // into a legacy marketing template using the old JavaScript entry.
+        $this->assertStringContainsString('register.php?account=contractor', $homepage);
+        $this->assertStringContainsString('login.php?intent=repair', $homepage);
+        $this->assertStringContainsString('Join as a pro', $homepage);
+        $this->assertStringContainsString('tfLandingEsc($proHref)', $homepage);
+        $this->assertStringContainsString('userHasAnyRole($landingUser', $homepage);
     }
 
     private function contractorPayload(array $overrides = []): array
