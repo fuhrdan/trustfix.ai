@@ -1,0 +1,92 @@
+name: TrustFix CI
+
+"on":
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: trustfix-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  release-tooling:
+    name: Release tooling
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Test release tooling and config examples
+        run: python3 -m unittest discover -s tests/tooling -v
+
+  php:
+    name: PHP ${{ matrix.php }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.2', '8.3']
+    env:
+      APP_ENV: testing
+      APP_DEBUG: 'false'
+      APP_KEY: base64:3TQwcnHSB4nQecFLItVx2Tb/NK61dZXG/Dc7gXDrxRM=
+      JWT_SECRET: trustfix-ci-testing-only-not-production
+      APP_URL: http://localhost
+      TRUSTFIX_FRONTEND_URL: http://localhost
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ':memory:'
+      DB_URL: ''
+      DATABASE_URL: ''
+      DB_USERNAME: ''
+      DB_PASSWORD: ''
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: array
+      STRIPE_PAYMENTS_ENABLED: 'false'
+      STRIPE_PAYOUT_RELEASES_ENABLED: 'false'
+      STRIPE_PAYOUT_AUTO_RELEASE_ENABLED: 'false'
+      STRIPE_REFUNDS_ENABLED: 'false'
+      STRIPE_TEST_MODE_ONLY: 'true'
+      PARTNER_API_ENABLED: 'false'
+      PARTNER_API_V2_ENABLED: 'false'
+      PARTNER_WEBHOOKS_ENABLED: 'false'
+      CALENDAR_SYNC_ENABLED: 'false'
+      OIDC_ENABLED: 'false'
+      TRUSTFIX_UPTIME_MONITORING_ENABLED: 'false'
+      TRUSTFIX_BACKUP_ENABLED: 'false'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Set up PHP and Composer
+        uses: shivammathur/setup-php@bf6b4fbd49ca58e4608c9c89fba0b8d90bd2a39f # 2.35.5
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, dom, curl, fileinfo, intl, pdo_sqlite, sqlite3, openssl, sodium, gd, zip
+          tools: composer:v2
+          coverage: none
+      - name: Lint tracked PHP sources
+        run: git ls-files -z -- '*.php' | xargs -0 -r -n 1 php -l
+      - name: Install locked dependencies
+        working-directory: backend
+        run: |
+          composer validate --no-check-publish
+          composer install --prefer-dist --no-interaction --no-progress --no-scripts
+          composer check-platform-reqs
+          php artisan package:discover --ansi
+      - name: Run Laravel unit and feature tests
+        working-directory: backend
+        run: vendor/bin/phpunit
+      - name: Verify frontend repair continuation
+        run: php tests/frontend/repair_intent_test.php
+      - name: Audit locked dependencies
+        working-directory: backend
+        run: composer audit --locked --no-interaction

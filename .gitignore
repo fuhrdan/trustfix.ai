@@ -43,3 +43,15 @@ Thumbs.db
 /frontend/download
 /frontend/error_log
 /frontend/storage
+
+# M6: local deployment secrets and generated caches are not source.
+.env.*
+!.env.example
+**/auth.json
+/backend/bootstrap/cache/*.php
+/frontend/config.local.php*
+/backend/database/*.sqlite*
+/backend/storage/logs/*
+!/backend/storage/logs/.gitignore
+**/__pycache__/
+*.pyc
