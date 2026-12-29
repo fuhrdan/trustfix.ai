@@ -137,6 +137,10 @@ include __DIR__ . '/header.php';
 <section style="max-width:650px;margin:0 auto">
     <p><a href="job_workspace.php?id=<?= $jobId ?>">&larr; Return to job</a></p>
     <h1>Payment agreement for job #<?= $jobId ?></h1>
+    <p>Review the <a href="terms.php" target="_blank" rel="noopener noreferrer">platform terms</a>,
+        <a href="privacy.php" target="_blank" rel="noopener noreferrer">privacy policy</a> and
+        <a href="refund_policy.php" target="_blank" rel="noopener noreferrer">refund and cancellation policy</a>
+        (new tabs). These policies do not replace the job-specific payment agreement below.</p>
     <?php if ($error !== null) { ?>
         <p class="tf-alert tf-alert-error" role="alert"><?= $escape($error) ?></p>
     <?php } ?>
