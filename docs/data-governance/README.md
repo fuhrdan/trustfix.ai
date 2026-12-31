@@ -86,3 +86,11 @@ reporting across the dictionary, lineage, quality and governance registers.
 The tool evaluates structural coverage from one supplied metadata snapshot,
 reports exceptions, and optionally compares a prior same-environment snapshot.
 It does not access database records, contact providers, or enforce policies.
+
+## M6.3.6 observed record-quality assessment
+
+See [aggregate staging record checks](quality/RECORD_QUALITY.md).
+The opt-in CLI executes the 13 existing logical predicates on the explicitly
+guarded staging database; it exports counts, not individual rows. The offline
+dashboard accepts a complete capture with its own structural snapshot.
+No production, provider, automatic remediation, or access/retention policy changes.

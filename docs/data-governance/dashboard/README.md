@@ -80,3 +80,24 @@ differences may be intentional and require review rather than automatic
 remediation. See the parent README for excluded schema semantics. CI
 discovers synthetic tests through the existing tooling suite; there is no
 runtime/application deployment or change to CI permissions.
+
+## M6.3.6: optional observed staging results
+
+The original schema-only command remains unchanged. The optional
+`--record-capture` mode replaces `--snapshot`: it uses the capture's
+fresh embedded schema and refuses incomplete/mismatched evidence. Use
+`--baseline` only with a prior comparable schema, and `--thresholds`
+only with a reviewed private rule-threshold JSON object.
+
+In this mode the dashboard quality tab also shows per-rule table counts,
+applicable counts, excluded optional NULLs, violations, rate and threshold
+status; it produces `RECORD_QUALITY.csv` and `schema_snapshot.json`
+in addition to the six original private files. The reconciliation queue
+includes evidence gaps and tolerated violations, not just failures. The
+management summary and browser label identify the staging capture UTC time
+and distinguish observed record rules from structural and synthetic results.
+
+See [record-quality procedure](../quality/RECORD_QUALITY.md) before capture.
+This dashboard itself remains offline; no database credentials or individual
+record values are embedded. No provider, production or runtime policy
+assessment is inferred.
