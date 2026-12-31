@@ -148,14 +148,14 @@ td.small{white-space:nowrap}
 <button type="button" data-page="governance">Governance</button>
 <button type="button" data-page="reconciliation">Reconciliation</button>
 </nav>
-<div class="side-footer"><strong>Private · Offline report</strong>Schema metadata only. No record access or live provider calls.</div>
+<div class="side-footer"><strong>Private · Offline report</strong>Private schema and, when supplied, aggregate staging checks. No live provider calls.</div>
 </aside>
 <main class="main">
 <header class="topbar"><div><div class="eyebrow">Data governance <span> / </span> <span id="section-label">Overview</span></div><h1 id="page-title">Data governance overview</h1><p class="sub" id="page-sub">Coverage and review status for one structural metadata snapshot.</p></div><div class="top-actions"><button type="button" class="btn" id="print">Print view</button><button type="button" class="btn primary" id="export-summary">Export summary</button></div></header>
 <div class="scope"><div><strong id="scope-label">OFFLINE SCHEMA SNAPSHOT</strong> <span>· Not a live compliance assessment</span></div><span class="digest" id="digest"></span></div>
 <noscript><p class="notice warn">JavaScript is required for the interactive report. The accompanying CSV and Markdown exports remain available without JavaScript.</p></noscript>
 <div id="app" aria-live="polite"></div>
-<footer class="footer">TrustFix · M6.3.5 metadata dashboard · Structural and synthetic validation only. Treat generated exports as private operational metadata.</footer>
+<footer class="footer">TrustFix · M6.3.6 data governance dashboard · No individual record values exported. Treat generated exports as private operational metadata.</footer>
 </main>
 </div>
 <script type="application/json" id="dashboard-data">__TRUSTFIX_METADATA_JSON__</script>
@@ -163,7 +163,7 @@ td.small{white-space:nowrap}
 (function(){
 "use strict";
 const data=JSON.parse(document.getElementById("dashboard-data").textContent);
-const S=data.summary,Q=S.quality_counts,G=S.governance,I=S.integration,F=S.fixture_counts;
+const S=data.summary,Q=S.quality_counts,G=S.governance,I=S.integration,F=S.fixture_counts,R=S.record_quality_counts||{},observed=Boolean(S.record_capture);
 const app=document.getElementById("app");
 const N=(x)=>Number(x||0).toLocaleString("en-US");
 const str=(x)=>x===null||x===undefined?"—":Array.isArray(x)?x.join(", "):String(x);
@@ -171,7 +171,7 @@ const elem=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.classNam
 const append=(e,...kids)=>{kids.forEach(k=>e.append(k));return e;};
 const button=(label,fn,cls)=>{let b=elem("button",cls||"btn",label);b.type="button";b.addEventListener("click",fn);return b;};
 const pill=(txt,tone)=>elem("span","pill "+(tone||""),txt);
-const statusTone=(x)=>["PASS","NO_DRIFT"].includes(x)?"good": ["FAIL","MISSING_COLUMN","DRIFT","REVIEW_REQUIRED","review_required"].includes(x)?"bad":["NOT_EVALUATED","NOT_COMPARED","REVIEW","PROPOSED_NOT_ENFORCED","Unclassified","Restricted"].includes(x)?"warn":"blue";
+const statusTone=(x)=>["PASS","NO_DRIFT","OBSERVED_RULES_PASS"].includes(x)?"good": ["FAIL","MISSING_COLUMN","DRIFT","REVIEW_REQUIRED","review_required","OBSERVED_FAILURES"].includes(x)?"bad":["NOT_EVALUATED","NOT_COMPARED","REVIEW","PROPOSED_NOT_ENFORCED","Unclassified","Restricted","NO_RECORDS","NO_APPLICABLE_RECORDS","INSUFFICIENT_RECORDS","WITHIN_TOLERANCE","OBSERVED_PARTIAL_OR_TOLERATED"].includes(x)?"warn":"blue";
 const status=(x)=>pill(x,statusTone(x));
 const ratio=(n,d)=>d?Math.round(n/d*100):0;
 const metrics=(entries)=>{let box=elem("div","grid4");entries.forEach(([label,value,note,tone])=>{box.append(append(elem("div","card metric"),elem("div","metric-label",label),elem("div","metric-value "+(tone||""),value),elem("div","metric-note",note)));});return box;};
@@ -222,15 +222,16 @@ function overview(){
  app.append(metrics([
  ["Observed tables & views",N(S.tables),N(S.relationships)+" declared foreign keys",""],
  ["Dictionary coverage",N(S.annotated)+"/"+N(S.fields),N(ratio(S.annotated,S.fields))+"% annotated",S.annotation_gaps?"bad":"good"],
- ["Structural quality",N(Q.PASS)+"/"+N((Q.PASS||0)+(Q.FAIL||0)),N(Q.FAIL)+" failed · "+N(Q.NOT_EVALUATED)+" logical deferred",Q.FAIL?"bad":"good"],
+ ["Structural quality",N(Q.PASS)+"/"+N((Q.PASS||0)+(Q.FAIL||0)),N(Q.FAIL)+" failed · "+N(Q.NOT_EVALUATED)+" separate logical rules",Q.FAIL?"bad":"good"],
  ["Governance coverage",N(G.covered_fields)+"/"+N(S.fields),N(G.covered_tables)+" of "+N(S.tables)+" tables",G.covered_fields!==S.fields?"bad":"good"]]));
  let q=panel("Quality control status","Metadata constraints and fixture validation");
- const parts=[[Q.PASS||0,"good","structural passed"],[Q.FAIL||0,"bad","structural failed"],[Q.NOT_EVALUATED||0,"warn","record not evaluated"]];
+ const parts=[[Q.PASS||0,"good","structural passed"],[Q.FAIL||0,"bad","structural failed"],[Q.NOT_EVALUATED||0,"warn","logical rules (separate)"]];
  q.append(append(elem("div","quality-main"),elem("div","stat-big",N(Q.PASS)+" structural passes"),elem("div","stat-caption",N((Q.PASS||0)+(Q.FAIL||0)+(Q.NOT_EVALUATED||0))+" rules")));
  q.append(bar(parts),legend(parts),listrow("Synthetic predicate validation",pill(N(F.PASS)+"/"+N((F.PASS||0)+(F.FAIL||0))+" passed",F.FAIL?"bad":"good")),
-          listrow("Synthetic cases",N(S.fixture_cases)),listrow("Actual record quality",status("NOT_EVALUATED")));
+          listrow("Synthetic cases",N(S.fixture_cases)),listrow("Observed record-rule assessment",status(S.record_quality)));
+ if(observed)q.append(listrow("Staging rules passed",N(R.PASS)+"/"+N(data.record_results.length)),listrow("Rules failed",N(R.FAIL)),listrow("Evidence gaps",N((R.NO_RECORDS||0)+(R.NO_APPLICABLE_RECORDS||0)+(R.INSUFFICIENT_RECORDS||0))));
  let r=panel("Review status","Evaluation gaps are not passes");
- r.append(review("Metadata exceptions","Dictionary, governance, constraints, lineage and drift",N(S.exception_count)+" review items","reconciliation",S.exception_count?"bad":"good"),
+ r.append(review("Reconciliation conditions","Dictionary, governance, constraints, lineage, record checks and drift",N(S.exception_count)+" review items","reconciliation",S.exception_count?"bad":"good"),
           review("Schema comparison",S.schema_comparison.status==="NOT_COMPARED"?"No prior snapshot supplied":"Comparable metadata only",S.schema_comparison.status,"reconciliation",S.schema_comparison.status==="NO_DRIFT"?"good":"warn"),
           review("Retention & access approval","Proposed roles and policies; not enforced","Pending","governance","warn"));
  app.append(append(elem("div","grid2"),q,r));
@@ -268,9 +269,14 @@ function integrations(){
  app.append(tableView("Source-to-target mappings","Database references are compared with this snapshot; API-only mapping rows are not physical tests.",data.mappings,[column("flow","Flow","code"),column("source","Source","code"),column("target","Target","code"),column("classification","Classification","status"),column("physical_status","Metadata status","status"),column("transform","Transformation")],{filters:[["flow","Flow"],["physical_status","Metadata status"]],detail:[["System","system"],["Direction","direction"],["Source","source"],["Target","target"],["Transformation","transform"],["Validation","validation"],["Requirement","requirement"],["Classification","classification"],["Missing columns","missing_columns"]],filename:"trustfix-mappings.csv"}));
 }
 function quality(){
- app.append(metrics([["Structural passed",N(Q.PASS),"Observed schema constraints","good"],["Structural failed",N(Q.FAIL),"Review before operation",Q.FAIL?"bad":"good"],["Logical not evaluated",N(Q.NOT_EVALUATED),"No actual row queries","warn"],["Synthetic fixtures",N(F.PASS)+"/"+N((F.PASS||0)+(F.FAIL||0)),N(S.fixture_cases)+" specimen cases",F.FAIL?"bad":"good"]]));
+ app.append(metrics([["Structural passed",N(Q.PASS),"Observed schema constraints","good"],["Structural failed",N(Q.FAIL),"Review before operation",Q.FAIL?"bad":"good"],[observed?"Observed rules passed":"Logical not evaluated",observed?N(R.PASS)+"/"+N(data.record_results.length):N(Q.NOT_EVALUATED),observed?N(R.FAIL)+" failed; evidence gaps separate":"No actual row queries",observed&&R.PASS===data.record_results.length?"good":"warn"],["Synthetic fixtures",N(F.PASS)+"/"+N((F.PASS||0)+(F.FAIL||0)),N(S.fixture_cases)+" specimen cases",F.FAIL?"bad":"good"]]));
  app.append(notice("A PASS for a synthetic predicate tests the rule against artificial inputs. It is not evidence that real customer records satisfy the rule.","warn"));
- app.append(tableView("Control register","Inspect rule rationale, referenced fields and pinned evidence.",data.quality,[column("id","Rule","code"),column("table","Table","code"),column("kind","Kind"),column("status","Metadata / record","status"),column("fixture_status","Synthetic","status"),column("description","Rule")],{filters:[["status","Metadata / record"],["kind","Kind"]],detail:[["Table","table"],["Fields","columns"],["Rule","description"],["Evidence path","evidence"],["Metadata/record status","status"],["Synthetic status","fixture_status"],["Synthetic cases","fixture_cases"]],filename:"trustfix-quality-controls.csv"}));
+ if(observed){
+   app.append(notice("Staging aggregate capture at "+S.record_capture.captured_at+" (UTC). Only the 13 selected predicates were evaluated. Counts are per rule; they do not represent distinct records or prove live provider reconciliation.","warn"));
+   const recordCols=[column("id","Rule","code"),column("table","Table","code"),column("total","Table rows"),column("applicable","Applicable"),column("excluded_null","Excluded NULL"),column("violations","Violations"),column("violation_rate_pct","Violation %"),column("status","Assessment","status")];
+   app.append(tableView("Observed record-quality results","Empty tables and optional NULL-only fields cannot pass. Select a rule to inspect its configured thresholds.",data.record_results,recordCols,{filters:[["status","Assessment"],["table","Table"]],detail:[["Rule","id"],["Table","table"],["Predicate type","kind"],["Total rows","total"],["Applicable","applicable"],["Excluded NULL","excluded_null"],["Violations","violations"],["Violation percent","violation_rate_pct"],["Max permitted violations","max_violations"],["Max permitted rate (basis points)","max_violation_bps"],["Minimum applicable records","min_applicable"],["Assessment","status"]],filename:"trustfix-record-quality.csv"}));
+ }else{app.append(notice("Record-level checks not evaluated. Generate this dashboard from a completed staging aggregate capture to see observed counts."));}
+ app.append(tableView("Structural and synthetic control register","Inspect rule rationale, referenced fields and pinned evidence. Logical rules are assessed separately above when captured.",data.quality,[column("id","Rule","code"),column("table","Table","code"),column("kind","Kind"),column("status","Metadata","status"),column("fixture_status","Synthetic","status"),column("description","Rule")],{filters:[["status","Metadata"],["kind","Kind"]],detail:[["Table","table"],["Fields","columns"],["Rule","description"],["Evidence path","evidence"],["Metadata status","status"],["Synthetic status","fixture_status"],["Synthetic cases","fixture_cases"]],filename:"trustfix-quality-controls.csv"}));
 }
 function governance(){
  app.append(notice("PROPOSED_NOT_ENFORCED. All role appointments and policy approvals are pending. No actual access rights, retention deadlines or disposition are granted.","warn"));
@@ -289,11 +295,11 @@ function reconciliation(){
  else if(cmp.baseline_sha256===cmp.current_sha256)p.append(elem("p","panel-note","Canonical snapshots are identical; this does not independently establish capture freshness."));
  app.append(p);
  if(cmp.changes.length)app.append(tableView("Structural differences","Additions, removals and modifications identified by the existing schema comparison.",cmp.changes,[column("kind","Change"),column("detail","Metadata difference")],{filters:[["kind","Change"]],filename:"trustfix-schema-drift.csv"}));
- app.append(tableView("Reconciliation review queue",S.exception_count?"Review metadata differences before promoting a release. No automatic remediation.":"No review items detected by the evaluated controls. Actual record quality and compliance remain unevaluated.",data.exceptions,[column("category","Category"),column("reference","Reference","code"),column("detail","Review item"),column("status","Status","status")],{filters:[["category","Category"]],filename:"trustfix-reconciliation.csv"}));
+ app.append(tableView("Reconciliation review queue",S.exception_count?"Review metadata differences before promoting a release. No automatic remediation.":"No review items detected by evaluated controls. Complete data quality, runtime compliance and production readiness are not established.",data.exceptions,[column("category","Category"),column("reference","Reference","code"),column("detail","Review item"),column("status","Status","status")],{filters:[["category","Category"]],filename:"trustfix-reconciliation.csv"}));
 }
 const pages={overview,dictionary,relationships,integrations,quality,governance,reconciliation};
 document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>open(b.dataset.page)));
-document.getElementById("scope-label").textContent=data.source_kind==="SYNTHETIC_FIXTURE"?"SYNTHETIC FIXTURE — DEVELOPMENT ONLY":"OFFLINE SCHEMA SNAPSHOT";
+document.getElementById("scope-label").textContent=data.source_kind==="SYNTHETIC_FIXTURE"?"SYNTHETIC FIXTURE — DEVELOPMENT ONLY":observed?"OFFLINE STAGING AGGREGATE CAPTURE":"OFFLINE SCHEMA SNAPSHOT";
 document.getElementById("digest").textContent="SHA-256 "+S.schema_comparison.current_sha256.slice(0,12)+"…";
 document.getElementById("print").addEventListener("click",()=>window.print());
 document.getElementById("export-summary").addEventListener("click",()=>fileDownload("trustfix-dashboard-summary.json","application/json;charset=utf-8",JSON.stringify({format:"trustfix-dashboard-summary-v1",source_kind:data.source_kind,summary:S},null,2)+"\n"));

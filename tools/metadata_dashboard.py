@@ -15,6 +15,7 @@ import data_dictionary as dd
 import governance_audit as ga
 import integration_contracts as ic
 import quality_audit as qa
+import record_quality as rq
 
 ROOT = Path(__file__).resolve().parents[1]
 GOV = Path("docs/data-governance")
@@ -214,6 +215,35 @@ def build(catalogs, snapshot, baseline=None):
             "field_controls": governance["field_control_profiles"], "comparison": comparison, "exceptions": exceptions}
 
 
+
+def apply_records(payload, capture, plan, overrides=None):
+    """Attach only validated, complete aggregate counts to the matching schema."""
+    require(payload["source_kind"] == "OFFLINE_SCHEMA_SNAPSHOT", "Record results already attached")
+    results = rq.assess(capture, plan, overrides)
+    s = payload["summary"]
+    require(snapshot_hash(capture["schema"]) == s["schema_comparison"]["current_sha256"],
+            "Record capture and dashboard schema fingerprints differ")
+    require({r["id"] for r in results} == {r["id"] for r in payload["quality"] if r["kind"] in qa.LOGICAL},
+            "Record capture coverage differs from dashboard rules")
+    counts = dict(Counter(r["status"] for r in results))
+    nonpass = [r for r in results if r["status"] != "PASS"]
+    s["record_quality"] = ("OBSERVED_FAILURES" if counts.get("FAIL") else
+                           "OBSERVED_PARTIAL_OR_TOLERATED" if nonpass else "OBSERVED_RULES_PASS")
+    s["record_quality_counts"] = counts
+    s["record_capture"] = {k: capture[k] for k in ("environment", "captured_at", "catalog_sha256", "plan_sha256")}
+    payload["record_results"] = results
+    payload["source_kind"] = "STAGING_AGGREGATE_CAPTURE"
+    for r in nonpass:
+        is_gap = r["status"] in ("NO_RECORDS", "NO_APPLICABLE_RECORDS", "INSUFFICIENT_RECORDS")
+        category = "Record evidence gap" if is_gap else "Record quality"
+        detail = "{}: {} violations / {} applicable ({} table rows).".format(
+            r["status"], r["violations"], r["applicable"], r["total"])
+        payload["exceptions"].append({"category": category, "reference": r["id"], "detail": detail, "status": "REVIEW_REQUIRED"})
+    s["exception_count"] = len(payload["exceptions"])
+    s["exception_counts"] = dict(Counter(e["category"] for e in payload["exceptions"]))
+    return payload
+
+
 def template_text(path):
     path = Path(path).absolute()
     require(path.resolve() == path and path.is_file(), "Missing or symlinked dashboard template")
@@ -252,14 +282,17 @@ def csv_export(out, name, rows, columns):
 def management_summary(payload):
     s = payload["summary"]
     q, g, i = s["quality_counts"], s["governance"], s["integration"]
-    lines = ["# TrustFix data governance dashboard — management summary", "",
-             "Offline structural metadata only; no customer records, actual access enforcement, retention compliance or live provider acceptance evaluated.", "",
+    observed = payload["source_kind"] == "STAGING_AGGREGATE_CAPTURE"
+    scope = ("Offline schema and aggregate staging record-rule results. No individual record values exported; actual access enforcement, retention compliance, production readiness and live provider acceptance remain unevaluated."
+             if observed else "Offline structural metadata only; no customer records, actual access enforcement, retention compliance or live provider acceptance evaluated.")
+    record_label = (", ".join("{} {}".format(n, k) for k, n in sorted(s["record_quality_counts"].items())) if observed else "{} NOT_EVALUATED".format(q.get("NOT_EVALUATED",0)))
+    lines = ["# TrustFix data governance dashboard — management summary", "", scope, "",
              "| Measure | Result |", "|---|---|",
              "| Observed tables/views | {} |".format(s["tables"]),
              "| Annotated observed fields | {}/{} |".format(s["annotated"], s["fields"]),
              "| Governance covered fields | {}/{} |".format(g["covered_fields"], s["fields"]),
              "| Structural quality | {} PASS / {} FAIL |".format(q.get("PASS",0), q.get("FAIL",0)),
-             "| Logical record quality | {} NOT_EVALUATED |".format(q.get("NOT_EVALUATED",0)),
+             "| Logical record quality | {} |".format(record_label),
              "| Synthetic predicate tests | {} PASS / {} FAIL |".format(s["fixture_counts"].get("PASS",0), s["fixture_counts"].get("FAIL",0)),
              "| Integration physical coverage | {}/{} mapped columns |".format(i["observed_mapped_columns"], i["database_columns"]),
              "| Schema comparison | {} |".format(s["schema_comparison"]["status"]),
@@ -268,18 +301,29 @@ def management_summary(payload):
              "Source-candidate fields absent from observed snapshot: {} (not automatically errors).".format(g["candidate_fields_not_observed"]),
              "Canonical snapshot SHA-256: " + s["schema_comparison"]["current_sha256"],
              "", "## Review items", ""]
+    if observed:
+        lines += ["Staging aggregate capture (UTC): " + s["record_capture"]["captured_at"],
+                  "", "Counts are per rule, not unique customers or unique records. Empty or inapplicable tables provide no positive evidence.",
+                  "", "| Rule | Table rows | Applicable | Violations | Result |", "|---|---:|---:|---:|---|"]
+        lines += ["| {id} | {total} | {applicable} | {violations} | {status} |".format(**r)
+                  for r in payload["record_results"]]
+        lines += ["", "### Reconciliation conditions", ""]
     if payload["exceptions"]:
         lines += ["- {} — {}: {}".format(dd.markdown(e["category"]), dd.markdown(e["reference"]), dd.markdown(e["detail"]))
                   for e in payload["exceptions"]]
     else:
-        lines.append("No review items detected in evaluated metadata controls. This does not establish record quality, runtime compliance or production readiness.")
+        lines.append("No review items detected in evaluated controls. This does not establish complete record quality, runtime compliance or production readiness.")
     return "\n".join(lines) + "\n"
 
 
-def write_report(out, payload, root, template):
+def write_report(out, payload, root, template, snapshot=None):
     out = Path(out).absolute()
     require(out.resolve() == out and out.parent.resolve() == out.parent and out != root and root not in out.parents,
             "Use a fresh private output directory outside the repo")
+    observed = payload["source_kind"] == "STAGING_AGGREGATE_CAPTURE"
+    if observed:
+        require(snapshot is not None and snapshot_hash(snapshot) == payload["summary"]["schema_comparison"]["current_sha256"],
+                "Missing or mismatched aggregate capture schema")
     page = render(payload, template)  # validate before creating any outputs
     out.mkdir(mode=0o700)
     with private_open(out, "DASHBOARD.html") as f:
@@ -298,6 +342,10 @@ def write_report(out, payload, root, template):
                 "classification", "requirement", "physical_status", "missing_columns"])
     csv_export(out, "RECONCILIATION_QUEUE.csv", payload["exceptions"],
                ["category", "reference", "detail", "status"])
+    if observed:
+        csv_export(out, "RECORD_QUALITY.csv", payload["record_results"], rq.COLUMNS)
+        with private_open(out, "schema_snapshot.json") as f:
+            f.write(dd.json_text(dd.canonical(snapshot)))
 
 
 def main():
@@ -305,32 +353,50 @@ def main():
     p.add_argument("action", choices=("check", "generate"))
     p.add_argument("--root", default=str(ROOT))
     p.add_argument("--template")
-    p.add_argument("--snapshot")
+    group = p.add_mutually_exclusive_group()
+    group.add_argument("--snapshot")
+    group.add_argument("--record-capture", help="Complete private staging aggregate capture, includes its fresh schema")
+    p.add_argument("--thresholds", help="Optional private JSON object of per-rule thresholds")
     p.add_argument("--baseline", help="Optional prior same-environment structural snapshot")
     p.add_argument("--out")
     args = p.parse_args()
     root = Path(args.root).resolve()
     template = Path(args.template).absolute() if args.template else root / TEMPLATE
-    require((args.action == "generate") == bool(args.snapshot) == bool(args.out),
-            "Generate requires --snapshot and --out; check has neither")
+    require((args.action == "generate") == bool(args.snapshot or args.record_capture) == bool(args.out),
+            "Generate requires one of --snapshot or --record-capture and --out; check has neither")
+    require(not args.thresholds or args.record_capture, "Thresholds require a record capture")
     require(not args.baseline or args.action == "generate", "--baseline applies only to generate")
     catalogs = read_catalogs(root)
     template_text(template)
     print("PASS: catalogs, source evidence, migration inventory and dashboard template validated.")
     if args.action == "check":
         return 0
-    snapshot = dd.read_json(args.snapshot)
+    capture = dd.read_json(args.record_capture) if args.record_capture else None
+    if args.record_capture:
+        plan = rq.load_plan(root)
+        rq.validate_capture(capture, plan)
+        snapshot = capture["schema"]
+    else:
+        snapshot = dd.read_json(args.snapshot)
     baseline = dd.read_json(args.baseline) if args.baseline else None
     payload = build(catalogs, snapshot, baseline)
-    write_report(args.out, payload, root, template)
+    if args.record_capture:
+        overrides = dd.read_json(args.thresholds) if args.thresholds else None
+        require(not args.thresholds or isinstance(overrides, dict), "Threshold file must contain an object")
+        apply_records(payload, capture, plan, overrides)
+    write_report(args.out, payload, root, template, snapshot)
     s = payload["summary"]
     print("Snapshot: {tables} tables/views, {annotated}/{fields} annotated fields.".format(**s))
-    print("Structural controls: {} PASS, {} FAIL; {} logical NOT_EVALUATED.".format(
+    print("Structural controls: {} PASS, {} FAIL; {} logical rules separate from structural assessment.".format(
         s["quality_counts"].get("PASS",0), s["quality_counts"].get("FAIL",0), s["quality_counts"].get("NOT_EVALUATED",0)))
     print("Integration mapped columns: {observed_mapped_columns}/{database_columns} present.".format(**s["integration"]))
     print("Governance coverage: {}/{} fields. Policy PROPOSED_NOT_ENFORCED.".format(s["governance"]["covered_fields"],s["fields"]))
     print("Comparison: {}; review items: {}.".format(s["schema_comparison"]["status"], s["exception_count"]))
-    print("Private dashboard and exports written. No database, provider or record access.")
+    if args.record_capture:
+        print("Observed staging rule results: " + ", ".join("{}={}".format(k, v) for k, v in sorted(s["record_quality_counts"].items())))
+        print("Private dashboard and aggregate exports written. No direct database or provider access by dashboard.")
+    else:
+        print("Private dashboard and exports written. No database, provider or record access.")
     return int(bool(s["exception_count"]))
 
 

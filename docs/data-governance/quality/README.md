@@ -39,3 +39,11 @@ Both checkout uses and the PHP setup action now use immutable full commit SHAs f
 - [Node 20 deprecation](https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/)
 
 Before staging changes, inspect the pinned upstream manifests (see package deployment guide). Do not work around failed CI checks or roll back to Node 20 just to get a green status.
+
+## M6.3.6: observed record assessment (opt-in staging only)
+
+The previous offline audit still marks logical rules NOT_EVALUATED. The new,
+separate [aggregate staging capture](RECORD_QUALITY.md) can evaluate those
+13 logical predicates against actual staging records, using a pinned aggregate
+query plan. This does not turn the synthetic tests or structural controls into
+record-level checks, and does not establish live reconciliation or compliance.

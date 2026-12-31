@@ -1,0 +1,176 @@
+{
+  "catalog_sha256": "3c4bdc5091e41d22718d27ee85d7791ee52e60fdb478660cb5519ce7681d6518",
+  "format": "trustfix-record-plan-v1",
+  "rules": [
+    {
+      "columns": [
+        "revision"
+      ],
+      "id": "APT-06",
+      "kind": "minimum",
+      "nullable": false,
+      "params": [
+        1
+      ],
+      "sql": "SELECT COUNT(*) AS total, COALESCE(SUM(CASE WHEN 1=1 THEN 1 ELSE 0 END),0) AS applicable, COALESCE(SUM(CASE WHEN (`revision` IS NULL) OR (`revision` < ?) THEN 1 ELSE 0 END),0) AS violations FROM `job_appointments`",
+      "table": "job_appointments"
+    },
+    {
+      "columns": [
+        "action"
+      ],
+      "id": "PAR-09",
+      "kind": "allowed_values",
+      "nullable": true,
+      "params": [
+        "request",
+        "reschedule",
+        "cancel"
+      ],
+      "sql": "SELECT COUNT(*) AS total, COALESCE(SUM(CASE WHEN NOT (`action` IS NULL) THEN 1 ELSE 0 END),0) AS applicable, COALESCE(SUM(CASE WHEN (NOT (`action` IS NULL)) AND (HEX(`action`) NOT IN (HEX(?),HEX(?),HEX(?))) THEN 1 ELSE 0 END),0) AS violations FROM `partner_v2_operations`",
+      "table": "partner_v2_operations"
+    },
+    {
+      "columns": [
+        "target_revision"
+      ],
+      "id": "PAR-10",
+      "kind": "minimum",
+      "nullable": true,
+      "params": [
+        1
+      ],
+      "sql": "SELECT COUNT(*) AS total, COALESCE(SUM(CASE WHEN NOT (`target_revision` IS NULL) THEN 1 ELSE 0 END),0) AS applicable, COALESCE(SUM(CASE WHEN (NOT (`target_revision` IS NULL)) AND (`target_revision` < ?) THEN 1 ELSE 0 END),0) AS violations FROM `partner_v2_operations`",
+      "table": "partner_v2_operations"
+    },
+    {
+      "columns": [
+        "attempts"
+      ],
+      "id": "CAL-09",
+      "kind": "minimum",
+      "nullable": false,
+      "params": [
+        0
+      ],
+      "sql": "SELECT COUNT(*) AS total, COALESCE(SUM(CASE WHEN 1=1 THEN 1 ELSE 0 END),0) AS applicable, COALESCE(SUM(CASE WHEN (`attempts` IS NULL) OR (`attempts` < ?) THEN 1 ELSE 0 END),0) AS violations FROM `calendar_event_links`",
+      "table": "calendar_event_links"
+    },
+    {
+      "columns": [
+        "provider"
+      ],
+      "id": "CAL-10",
+      "kind": "allowed_values",
+      "nullable": false,
+      "params": [
+        "google",
+        "microsoft"
+      ],
+      "sql": "SELECT COUNT(*) AS total, COALESCE(SUM(CASE WHEN 1=1 THEN 1 ELSE 0 END),0) AS applicable, COALESCE(SUM(CASE WHEN (`provider` IS NULL) OR (HEX(`provider`) NOT IN (HEX(?),HEX(?))) THEN 1 ELSE 0 END),0) AS violations FROM `calendar_connections`",
+      "table": "calendar_connections"
+    },
+    {
+      "columns": [
+        "amount_cents"
+      ],
+      "id": "PAY-12",
+      "kind": "minimum",
+      "nullable": false,
+      "params": [
+        50
+      ],
+      "sql": "SELECT COUNT(*) AS total, COALESCE(SUM(CASE WHEN 1=1 THEN 1 ELSE 0 END),0) AS applicable, COALESCE(SUM(CASE WHEN (`amount_cents` IS NULL) OR (`amount_cents` < ?) THEN 1 ELSE 0 END),0) AS violations FROM `payment_agreements`",
+      "table": "payment_agreements"
+    },
+    {
+      "columns": [
+        "currency"
+      ],
+      "id": "PAY-13",
+      "kind": "allowed_values",
+      "nullable": false,
+      "params": [
+        "usd"
+      ],
+      "sql": "SELECT COUNT(*) AS total, COALESCE(SUM(CASE WHEN 1=1 THEN 1 ELSE 0 END),0) AS applicable, COALESCE(SUM(CASE WHEN (`currency` IS NULL) OR (HEX(`currency`) NOT IN (HEX(?))) THEN 1 ELSE 0 END),0) AS violations FROM `payment_agreements`",
+      "table": "payment_agreements"
+    },
+    {
+      "columns": [
+        "platform_fee_cents",
+        "amount_cents"
+      ],
+      "id": "PAY-14",
+      "kind": "lte",
+      "nullable": false,
+      "params": [],
+      "sql": "SELECT COUNT(*) AS total, COALESCE(SUM(CASE WHEN 1=1 THEN 1 ELSE 0 END),0) AS applicable, COALESCE(SUM(CASE WHEN (`platform_fee_cents` IS NULL OR `amount_cents` IS NULL) OR (`platform_fee_cents` > `amount_cents`) THEN 1 ELSE 0 END),0) AS violations FROM `payment_agreements`",
+      "table": "payment_agreements"
+    },
+    {
+      "columns": [
+        "amount_cents"
+      ],
+      "id": "PAY-15",
+      "kind": "minimum",
+      "nullable": false,
+      "params": [
+        50
+      ],
+      "sql": "SELECT COUNT(*) AS total, COALESCE(SUM(CASE WHEN 1=1 THEN 1 ELSE 0 END),0) AS applicable, COALESCE(SUM(CASE WHEN (`amount_cents` IS NULL) OR (`amount_cents` < ?) THEN 1 ELSE 0 END),0) AS violations FROM `payment_installments`",
+      "table": "payment_installments"
+    },
+    {
+      "columns": [
+        "currency"
+      ],
+      "id": "PAY-16",
+      "kind": "allowed_values",
+      "nullable": false,
+      "params": [
+        "usd"
+      ],
+      "sql": "SELECT COUNT(*) AS total, COALESCE(SUM(CASE WHEN 1=1 THEN 1 ELSE 0 END),0) AS applicable, COALESCE(SUM(CASE WHEN (`currency` IS NULL) OR (HEX(`currency`) NOT IN (HEX(?))) THEN 1 ELSE 0 END),0) AS violations FROM `payment_installments`",
+      "table": "payment_installments"
+    },
+    {
+      "columns": [
+        "platform_fee_cents",
+        "amount_cents"
+      ],
+      "id": "PAY-17",
+      "kind": "lte",
+      "nullable": false,
+      "params": [],
+      "sql": "SELECT COUNT(*) AS total, COALESCE(SUM(CASE WHEN 1=1 THEN 1 ELSE 0 END),0) AS applicable, COALESCE(SUM(CASE WHEN (`platform_fee_cents` IS NULL OR `amount_cents` IS NULL) OR (`platform_fee_cents` > `amount_cents`) THEN 1 ELSE 0 END),0) AS violations FROM `payment_installments`",
+      "table": "payment_installments"
+    },
+    {
+      "columns": [
+        "attempts"
+      ],
+      "id": "STR-13",
+      "kind": "minimum",
+      "nullable": false,
+      "params": [
+        0
+      ],
+      "sql": "SELECT COUNT(*) AS total, COALESCE(SUM(CASE WHEN 1=1 THEN 1 ELSE 0 END),0) AS applicable, COALESCE(SUM(CASE WHEN (`attempts` IS NULL) OR (`attempts` < ?) THEN 1 ELSE 0 END),0) AS violations FROM `stripe_event_processing`",
+      "table": "stripe_event_processing"
+    },
+    {
+      "columns": [
+        "attempts"
+      ],
+      "id": "STR-14",
+      "kind": "minimum",
+      "nullable": false,
+      "params": [
+        0
+      ],
+      "sql": "SELECT COUNT(*) AS total, COALESCE(SUM(CASE WHEN 1=1 THEN 1 ELSE 0 END),0) AS applicable, COALESCE(SUM(CASE WHEN (`attempts` IS NULL) OR (`attempts` < ?) THEN 1 ELSE 0 END),0) AS violations FROM `stripe_operation_processing`",
+      "table": "stripe_operation_processing"
+    }
+  ]
+}
