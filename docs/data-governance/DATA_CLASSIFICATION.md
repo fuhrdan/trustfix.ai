@@ -15,3 +15,7 @@ Metadata may reveal internal architecture. A classification on a field does not 
 - Hashes and external identifiers can still permit linkability; classify conservatively.
 - Business owners should approve purpose, access roles, retention, disposal, export and incident response for each domain. Retention values are not invented in this release.
 - Keep operational schema snapshots in private directories. Public GitHub receives only reviewed static annotations/source hashes and synthetic test data.
+
+## M6.3.4 handling review
+
+The stewardship registry applies the more restrictive of table and field classifications for proposed handling and records explicit high-risk field overrides. See [governance register](stewardship/README.md). No role-to-data route grants actual permissions, no personal data sale or advertising sharing or customer job information/photo AI training is authorized, and retention approval remains pending.

@@ -74,3 +74,7 @@ cross-check is required to confirm the mapped physical columns exist.
 ## M6.3.3 executable quality controls
 
 See [quality register](quality/README.md) for offline schema audit, synthetic logical rules, CI checks and private reports. No customer records or provider calls are included.
+
+## M6.3.4 stewardship and retention
+
+See the [governance register](stewardship/README.md) and [lifecycle review](stewardship/LIFECYCLE_AND_RETENTION.md) for proposed responsibilities, access review, sensitive field handling, retention and copy-surface coverage. The offline governance audit and CI tests do not appoint roles, enact policy or modify operational records.

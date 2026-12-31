@@ -1,0 +1,2285 @@
+{
+  "copy_surfaces": {
+    "backups": {
+      "approval_status": "PROPOSED",
+      "flow_ids": [],
+      "owner": "platform_owner",
+      "review": "Review encrypted storage, expiration, isolated restores, reapplication of approved dispositions, and legal/incident holds.",
+      "scope": "Database and storage backups, archives and restore copies"
+    },
+    "calendar": {
+      "approval_status": "PROPOSED",
+      "flow_ids": [
+        "calendar-google-export",
+        "calendar-microsoft-export",
+        "calendar-oauth",
+        "calendar-reconciliation"
+      ],
+      "owner": "service_owner",
+      "review": "Verify consent, revocation, remote event ownership and reconciliation, outstanding retries and provider-side disposition scope.",
+      "scope": "Google/Microsoft calendars and OAuth/sync state"
+    },
+    "estimate_ai": {
+      "approval_status": "PROPOSED",
+      "flow_ids": [],
+      "owner": "service_owner",
+      "review": "Publication describes optional OpenAI/Anthropic estimate inference; confirm actual activation, permitted job information and selected images, minimized purpose, provider settings/terms and retention. No customer job information or photos for model training; this does not authorize provider calls or imply a mapped M6.3.2 contract.",
+      "scope": "Optional external estimating analysis providers"
+    },
+    "mail": {
+      "approval_status": "PROPOSED",
+      "flow_ids": [],
+      "owner": "platform_owner",
+      "review": "Confirm active service, minimized notification content, delivery log retention and mailbox responsibility.",
+      "scope": "Mail and notification delivery copies"
+    },
+    "metadata_exports": {
+      "approval_status": "PROPOSED",
+      "flow_ids": [],
+      "owner": "platform_owner",
+      "review": "Structure only, not row data. Restrict to private paths, review sharing and expiry; do not publish operational exports.",
+      "scope": "Private schema snapshots and generated reports"
+    },
+    "mysql": {
+      "approval_status": "PROPOSED",
+      "flow_ids": [],
+      "owner": "platform_owner",
+      "review": "Confirm source of record, replicas, foreign keys, migration history, and any hold prior to approved disposition.",
+      "scope": "Operational database records"
+    },
+    "oidc": {
+      "approval_status": "PROPOSED",
+      "flow_ids": [],
+      "owner": "account_owner",
+      "review": "Confirm active provider contracts and minimized claims; review revocation, identity linkage and temporary storage without presuming activation.",
+      "scope": "Identity provider and temporary OIDC handoff"
+    },
+    "partner": {
+      "approval_status": "PROPOSED",
+      "flow_ids": [
+        "partner-appointment-read",
+        "partner-create",
+        "partner-event-poll",
+        "partner-intent",
+        "partner-intent-receipt",
+        "partner-request-read"
+      ],
+      "owner": "integration_owner",
+      "review": "Review tenant contract, permitted fields, partner retention/responsibilities and acknowledged disposition; activation not assumed.",
+      "scope": "Partner API and WordPress/client-held copies"
+    },
+    "private_storage": {
+      "approval_status": "PROPOSED",
+      "flow_ids": [],
+      "owner": "platform_owner",
+      "review": "Inventory active files, thumbnails and references; verify authenticated delivery and private disposal.",
+      "scope": "Private file storage and derived images"
+    },
+    "runtime": {
+      "approval_status": "PROPOSED",
+      "flow_ids": [],
+      "owner": "platform_owner",
+      "review": "Review actual store configuration and retention; logs and serialized payload may contain private fields. Hosting copies are not assumed inventoried.",
+      "scope": "Queue/cache/session stores, application and proxy logs"
+    },
+    "stripe": {
+      "approval_status": "PROPOSED",
+      "flow_ids": [
+        "stripe-funding-reconcile",
+        "stripe-intent-binding",
+        "stripe-intent-create",
+        "stripe-manual-refund",
+        "stripe-manual-transfer",
+        "stripe-refund-reconcile",
+        "stripe-reserve",
+        "stripe-webhook-inbox"
+      ],
+      "owner": "payment_owner",
+      "review": "Verify modes, processor scope and reconciliation, processor-side evidence, retention terms and approved actions; no API operation authorized here.",
+      "scope": "Payment processor and webhook/operation evidence"
+    }
+  },
+  "domains": {
+    "Contractor and service catalog": {
+      "access_routes": [
+        {
+          "operations": [
+            "metadata_review",
+            "aggregate_review"
+          ],
+          "purpose": "Review domain policy and aggregate quality",
+          "role": "contractor_owner",
+          "scope": "policy_review"
+        },
+        {
+          "operations": [
+            "metadata_review",
+            "aggregate_review"
+          ],
+          "purpose": "Maintain metadata and investigate quality exceptions through restricted review",
+          "role": "contractor_steward",
+          "scope": "policy_review"
+        },
+        {
+          "operations": [
+            "metadata_review"
+          ],
+          "purpose": "Review metadata during controlled implementation",
+          "role": "technical_custodian",
+          "scope": "approved_change"
+        },
+        {
+          "operations": [
+            "workflow_read",
+            "workflow_write"
+          ],
+          "purpose": "Maintain own permitted profile or submitted credentials",
+          "role": "contractor",
+          "scope": "own_profile"
+        },
+        {
+          "operations": [
+            "workflow_read"
+          ],
+          "purpose": "View explicitly published contractor information only",
+          "role": "customer",
+          "scope": "approved_public_view"
+        },
+        {
+          "operations": [
+            "workflow_read"
+          ],
+          "purpose": "Review case-specific permitted contractor information",
+          "role": "support_operator",
+          "scope": "assigned_case"
+        }
+      ],
+      "approval_status": "PROPOSED",
+      "custodian": "technical_custodian",
+      "owner": "contractor_owner",
+      "reviewers": [
+        "privacy_reviewer",
+        "security_reviewer"
+      ],
+      "steward": "contractor_steward"
+    },
+    "Estimating": {
+      "access_routes": [
+        {
+          "operations": [
+            "metadata_review",
+            "aggregate_review"
+          ],
+          "purpose": "Review domain policy and aggregate quality",
+          "role": "service_owner",
+          "scope": "policy_review"
+        },
+        {
+          "operations": [
+            "metadata_review",
+            "aggregate_review"
+          ],
+          "purpose": "Maintain metadata and investigate quality exceptions through restricted review",
+          "role": "estimating_steward",
+          "scope": "policy_review"
+        },
+        {
+          "operations": [
+            "metadata_review"
+          ],
+          "purpose": "Review metadata during controlled implementation",
+          "role": "technical_custodian",
+          "scope": "approved_change"
+        },
+        {
+          "operations": [
+            "workflow_read",
+            "workflow_write"
+          ],
+          "purpose": "Prepare estimates for authorized jobs and maintain own permitted pricing profile",
+          "role": "contractor",
+          "scope": "assigned_job"
+        },
+        {
+          "operations": [
+            "workflow_read"
+          ],
+          "purpose": "View eligible estimates for own authorized job",
+          "role": "customer",
+          "scope": "authorized_job"
+        },
+        {
+          "operations": [
+            "workflow_read"
+          ],
+          "purpose": "Service-only minimized requested estimating analysis when provider is enabled; no training",
+          "role": "provider_service",
+          "scope": "approved_estimate_inference"
+        }
+      ],
+      "approval_status": "PROPOSED",
+      "custodian": "technical_custodian",
+      "owner": "service_owner",
+      "reviewers": [
+        "privacy_reviewer",
+        "security_reviewer"
+      ],
+      "steward": "estimating_steward"
+    },
+    "Identity and access": {
+      "access_routes": [
+        {
+          "operations": [
+            "metadata_review",
+            "aggregate_review"
+          ],
+          "purpose": "Review domain policy and aggregate quality",
+          "role": "account_owner",
+          "scope": "policy_review"
+        },
+        {
+          "operations": [
+            "metadata_review",
+            "aggregate_review"
+          ],
+          "purpose": "Maintain metadata and investigate quality exceptions through restricted review",
+          "role": "identity_steward",
+          "scope": "policy_review"
+        },
+        {
+          "operations": [
+            "metadata_review"
+          ],
+          "purpose": "Review metadata during controlled implementation",
+          "role": "technical_custodian",
+          "scope": "approved_change"
+        },
+        {
+          "operations": [
+            "workflow_read",
+            "workflow_write"
+          ],
+          "purpose": "Maintain permitted own account fields",
+          "role": "customer",
+          "scope": "own_account"
+        },
+        {
+          "operations": [
+            "workflow_read",
+            "workflow_write"
+          ],
+          "purpose": "Maintain permitted own account fields",
+          "role": "contractor",
+          "scope": "own_account"
+        },
+        {
+          "operations": [
+            "workflow_read"
+          ],
+          "purpose": "Assist an assigned account recovery or support case through approved views",
+          "role": "support_operator",
+          "scope": "assigned_case"
+        }
+      ],
+      "approval_status": "PROPOSED",
+      "custodian": "technical_custodian",
+      "owner": "account_owner",
+      "reviewers": [
+        "privacy_reviewer",
+        "security_reviewer"
+      ],
+      "steward": "identity_steward"
+    },
+    "Partner integrations": {
+      "access_routes": [
+        {
+          "operations": [
+            "metadata_review",
+            "aggregate_review"
+          ],
+          "purpose": "Review domain policy and aggregate quality",
+          "role": "integration_owner",
+          "scope": "policy_review"
+        },
+        {
+          "operations": [
+            "metadata_review",
+            "aggregate_review"
+          ],
+          "purpose": "Maintain metadata and investigate quality exceptions through restricted review",
+          "role": "partner_steward",
+          "scope": "policy_review"
+        },
+        {
+          "operations": [
+            "metadata_review"
+          ],
+          "purpose": "Review metadata during controlled implementation",
+          "role": "technical_custodian",
+          "scope": "approved_change"
+        },
+        {
+          "operations": [
+            "workflow_read",
+            "workflow_write"
+          ],
+          "purpose": "Use versioned API for mapped tenant/member/request and permitted operation",
+          "role": "partner_client",
+          "scope": "partner_tenant"
+        }
+      ],
+      "approval_status": "PROPOSED",
+      "custodian": "technical_custodian",
+      "owner": "integration_owner",
+      "reviewers": [
+        "privacy_reviewer",
+        "security_reviewer"
+      ],
+      "steward": "partner_steward"
+    },
+    "Payments": {
+      "access_routes": [
+        {
+          "operations": [
+            "metadata_review",
+            "aggregate_review"
+          ],
+          "purpose": "Review domain policy and aggregate quality",
+          "role": "payment_owner",
+          "scope": "policy_review"
+        },
+        {
+          "operations": [
+            "metadata_review",
+            "aggregate_review"
+          ],
+          "purpose": "Maintain metadata and investigate quality exceptions through restricted review",
+          "role": "payment_steward",
+          "scope": "policy_review"
+        },
+        {
+          "operations": [
+            "metadata_review"
+          ],
+          "purpose": "Review metadata during controlled implementation",
+          "role": "technical_custodian",
+          "scope": "approved_change"
+        },
+        {
+          "operations": [
+            "workflow_read",
+            "workflow_write"
+          ],
+          "purpose": "View permitted payment commitments and initiate approved payment actions",
+          "role": "customer",
+          "scope": "authorized_job"
+        },
+        {
+          "operations": [
+            "workflow_read"
+          ],
+          "purpose": "View permitted payment status for assigned job",
+          "role": "contractor",
+          "scope": "assigned_job"
+        },
+        {
+          "operations": [
+            "workflow_read",
+            "workflow_write"
+          ],
+          "purpose": "Reconcile and submit authorized actions through existing release and refund controls",
+          "role": "payment_operator",
+          "scope": "approved_payment_case"
+        },
+        {
+          "operations": [
+            "workflow_read",
+            "workflow_write"
+          ],
+          "purpose": "Service-only operation through configured processor integration",
+          "role": "provider_service",
+          "scope": "approved_payment_case"
+        }
+      ],
+      "approval_status": "PROPOSED",
+      "custodian": "technical_custodian",
+      "owner": "payment_owner",
+      "reviewers": [
+        "privacy_reviewer",
+        "security_reviewer"
+      ],
+      "steward": "payment_steward"
+    },
+    "Platform operations": {
+      "access_routes": [
+        {
+          "operations": [
+            "metadata_review",
+            "aggregate_review"
+          ],
+          "purpose": "Review domain policy and aggregate quality",
+          "role": "platform_owner",
+          "scope": "policy_review"
+        },
+        {
+          "operations": [
+            "metadata_review",
+            "aggregate_review"
+          ],
+          "purpose": "Maintain metadata and investigate quality exceptions through restricted review",
+          "role": "platform_steward",
+          "scope": "policy_review"
+        },
+        {
+          "operations": [
+            "metadata_review"
+          ],
+          "purpose": "Review metadata during controlled implementation",
+          "role": "technical_custodian",
+          "scope": "approved_change"
+        },
+        {
+          "operations": [
+            "workflow_read",
+            "workflow_write"
+          ],
+          "purpose": "Handle support case through approved operational interface",
+          "role": "support_operator",
+          "scope": "assigned_case"
+        }
+      ],
+      "approval_status": "PROPOSED",
+      "custodian": "technical_custodian",
+      "owner": "platform_owner",
+      "reviewers": [
+        "privacy_reviewer",
+        "security_reviewer"
+      ],
+      "steward": "platform_steward"
+    },
+    "Privacy and consent": {
+      "access_routes": [
+        {
+          "operations": [
+            "metadata_review",
+            "aggregate_review"
+          ],
+          "purpose": "Review domain policy and aggregate quality",
+          "role": "privacy_owner",
+          "scope": "policy_review"
+        },
+        {
+          "operations": [
+            "metadata_review",
+            "aggregate_review"
+          ],
+          "purpose": "Maintain metadata and investigate quality exceptions through restricted review",
+          "role": "privacy_steward",
+          "scope": "policy_review"
+        },
+        {
+          "operations": [
+            "metadata_review"
+          ],
+          "purpose": "Review metadata during controlled implementation",
+          "role": "technical_custodian",
+          "scope": "approved_change"
+        },
+        {
+          "operations": [
+            "workflow_read"
+          ],
+          "purpose": "Review own permitted consent/document status",
+          "role": "customer",
+          "scope": "own_account"
+        },
+        {
+          "operations": [
+            "workflow_read"
+          ],
+          "purpose": "Review own permitted consent/document status",
+          "role": "contractor",
+          "scope": "own_account"
+        },
+        {
+          "operations": [
+            "workflow_read"
+          ],
+          "purpose": "Review a verified request and related evidence through approved views",
+          "role": "privacy_reviewer",
+          "scope": "approved_privacy_case"
+        }
+      ],
+      "approval_status": "PROPOSED",
+      "custodian": "technical_custodian",
+      "owner": "privacy_owner",
+      "reviewers": [
+        "privacy_reviewer",
+        "security_reviewer"
+      ],
+      "steward": "privacy_steward"
+    },
+    "Property and repair": {
+      "access_routes": [
+        {
+          "operations": [
+            "metadata_review",
+            "aggregate_review"
+          ],
+          "purpose": "Review domain policy and aggregate quality",
+          "role": "service_owner",
+          "scope": "policy_review"
+        },
+        {
+          "operations": [
+            "metadata_review",
+            "aggregate_review"
+          ],
+          "purpose": "Maintain metadata and investigate quality exceptions through restricted review",
+          "role": "repair_steward",
+          "scope": "policy_review"
+        },
+        {
+          "operations": [
+            "metadata_review"
+          ],
+          "purpose": "Review metadata during controlled implementation",
+          "role": "technical_custodian",
+          "scope": "approved_change"
+        },
+        {
+          "operations": [
+            "workflow_read",
+            "workflow_write"
+          ],
+          "purpose": "Participate in an authorized property or repair workflow",
+          "role": "customer",
+          "scope": "authorized_job"
+        },
+        {
+          "operations": [
+            "workflow_read",
+            "workflow_write"
+          ],
+          "purpose": "Fulfill an assigned repair and communicate through job workflow",
+          "role": "contractor",
+          "scope": "assigned_job"
+        },
+        {
+          "operations": [
+            "workflow_read"
+          ],
+          "purpose": "Investigate assigned job or dispute through authorized support view",
+          "role": "support_operator",
+          "scope": "assigned_case"
+        }
+      ],
+      "approval_status": "PROPOSED",
+      "custodian": "technical_custodian",
+      "owner": "service_owner",
+      "reviewers": [
+        "privacy_reviewer",
+        "security_reviewer"
+      ],
+      "steward": "repair_steward"
+    },
+    "Scheduling and calendar": {
+      "access_routes": [
+        {
+          "operations": [
+            "metadata_review",
+            "aggregate_review"
+          ],
+          "purpose": "Review domain policy and aggregate quality",
+          "role": "service_owner",
+          "scope": "policy_review"
+        },
+        {
+          "operations": [
+            "metadata_review",
+            "aggregate_review"
+          ],
+          "purpose": "Maintain metadata and investigate quality exceptions through restricted review",
+          "role": "scheduling_steward",
+          "scope": "policy_review"
+        },
+        {
+          "operations": [
+            "metadata_review"
+          ],
+          "purpose": "Review metadata during controlled implementation",
+          "role": "technical_custodian",
+          "scope": "approved_change"
+        },
+        {
+          "operations": [
+            "workflow_read",
+            "workflow_write"
+          ],
+          "purpose": "View or change permitted appointment details and own calendar connection",
+          "role": "customer",
+          "scope": "authorized_job"
+        },
+        {
+          "operations": [
+            "workflow_read",
+            "workflow_write"
+          ],
+          "purpose": "Manage permitted scheduled visits through assigned job workflow",
+          "role": "contractor",
+          "scope": "assigned_job"
+        },
+        {
+          "operations": [
+            "workflow_read",
+            "workflow_write"
+          ],
+          "purpose": "Proposed service-only, minimized calendar-provider operation",
+          "role": "provider_service",
+          "scope": "consented_connection"
+        }
+      ],
+      "approval_status": "PROPOSED",
+      "custodian": "technical_custodian",
+      "owner": "service_owner",
+      "reviewers": [
+        "privacy_reviewer",
+        "security_reviewer"
+      ],
+      "steward": "scheduling_steward"
+    }
+  },
+  "field_control_profiles": {
+    "credential": {
+      "handling": "Service-only verification or authorized revocation; no human raw view, export, logging or analytics.",
+      "retention_review": "Revoke/invalidate or rotate through authorized service; review expiry and copies separately from parent-row retention."
+    },
+    "evidence_digest": {
+      "handling": "Restricted correlation evidence; not anonymization; no raw export or analytics.",
+      "retention_review": "Preserve necessary evidence and integrity references until approved review; do not substitute a new hash for historic evidence."
+    },
+    "opaque_payload": {
+      "handling": "No raw human export or analytics; minimize and mask/redact before controlled review; use synthetic specimens in tests.",
+      "retention_review": "Review independent necessity and minimize contents; never delete financial or replay evidence without approved preservation and reconciliation plan."
+    },
+    "private_file": {
+      "handling": "Approved authenticated delivery workflow only; no public file path or unreviewed export.",
+      "retention_review": "Verify dependent objects, thumbnails, replicas and backups before authorized disposition."
+    }
+  },
+  "field_controls": {
+    "cache.value": "opaque_payload",
+    "calendar_connections.access_token": "credential",
+    "calendar_connections.code_verifier": "credential",
+    "calendar_connections.refresh_token": "credential",
+    "calendar_connections.state_hash": "credential",
+    "contractor_documents.original_filename": "private_file",
+    "contractor_documents.stored_filename": "private_file",
+    "contractor_invitations.token_hash": "credential",
+    "documents.file_path": "private_file",
+    "job_estimate_revisions.snapshot": "opaque_payload",
+    "job_estimates.pricing_snapshot": "opaque_payload",
+    "job_images.image_path": "private_file",
+    "legal_document_reviews.document_hashes": "evidence_digest",
+    "legal_document_reviews.fingerprint": "evidence_digest",
+    "oidc_flow_tokens.claims": "opaque_payload",
+    "oidc_flow_tokens.token_hash": "credential",
+    "partner_api_clients.api_token_hash": "credential",
+    "partner_api_clients.token_hint": "credential",
+    "partner_api_clients.webhook_secret": "credential",
+    "password_reset_tokens.token": "credential",
+    "payment_agreements.agreement_sha256": "evidence_digest",
+    "payment_agreements.schedule_snapshot": "opaque_payload",
+    "payment_agreements.scope_sha256": "evidence_digest",
+    "payment_agreements.scope_snapshot": "opaque_payload",
+    "property_images.image_path": "private_file",
+    "queue_failed_jobs.exception": "opaque_payload",
+    "queue_failed_jobs.payload": "opaque_payload",
+    "queue_jobs.payload": "opaque_payload",
+    "sessions.payload": "opaque_payload",
+    "stripe_event_processing.lease_token": "credential",
+    "stripe_event_receipts.payload_encrypted": "opaque_payload",
+    "stripe_event_receipts.payload_sha256": "evidence_digest",
+    "stripe_operation_processing.lease_token": "credential",
+    "stripe_operation_requests.credential_sha256": "evidence_digest",
+    "stripe_operation_requests.payload_encrypted": "opaque_payload",
+    "stripe_operation_requests.payload_sha256": "evidence_digest",
+    "users.password": "credential",
+    "users.remember_token": "credential"
+  },
+  "format": "trustfix-governance-v1",
+  "global_denials": [
+    "personal_data_sale",
+    "advertising_customer_data_sharing",
+    "customer_job_data_ai_training",
+    "direct_database_access_from_catalog",
+    "raw_restricted_export",
+    "automatic_disposition",
+    "implicit_permission_grant"
+  ],
+  "raci": {
+    "access_review": {
+      "A": "domain_owner",
+      "C": [
+        "security_reviewer",
+        "privacy_reviewer"
+      ],
+      "I": [
+        "domain_custodian"
+      ],
+      "R": "domain_steward"
+    },
+    "business_definition": {
+      "A": "domain_owner",
+      "C": [
+        "domain_custodian",
+        "privacy_reviewer"
+      ],
+      "I": [
+        "security_reviewer"
+      ],
+      "R": "domain_steward"
+    },
+    "disposition_execution": {
+      "A": "domain_owner",
+      "C": [
+        "privacy_reviewer",
+        "security_reviewer"
+      ],
+      "I": [
+        "domain_steward",
+        "policy_approver"
+      ],
+      "R": "domain_custodian"
+    },
+    "incident_response": {
+      "A": "domain_owner",
+      "C": [
+        "domain_custodian",
+        "privacy_reviewer"
+      ],
+      "I": [
+        "domain_steward",
+        "policy_approver"
+      ],
+      "R": "security_reviewer"
+    },
+    "privacy_request_review": {
+      "A": "domain_owner",
+      "C": [
+        "domain_steward",
+        "security_reviewer",
+        "domain_custodian"
+      ],
+      "I": [
+        "policy_approver"
+      ],
+      "R": "privacy_reviewer"
+    },
+    "quality_exception": {
+      "A": "domain_owner",
+      "C": [
+        "domain_custodian",
+        "security_reviewer"
+      ],
+      "I": [
+        "privacy_reviewer"
+      ],
+      "R": "domain_steward"
+    },
+    "retention_policy": {
+      "A": "policy_approver",
+      "C": [
+        "privacy_reviewer",
+        "security_reviewer",
+        "domain_custodian"
+      ],
+      "I": [
+        "domain_steward"
+      ],
+      "R": "domain_owner"
+    },
+    "schema_contract_change": {
+      "A": "domain_owner",
+      "C": [
+        "domain_steward",
+        "security_reviewer",
+        "privacy_reviewer"
+      ],
+      "I": [
+        "policy_approver"
+      ],
+      "R": "domain_custodian"
+    }
+  },
+  "retention_profiles": {
+    "appointment_history": {
+      "approval_status": "PROPOSED",
+      "candidate_days_after_trigger": null,
+      "disposition": "review_minimization",
+      "label": "Appointment and sync linkage",
+      "rationale": "A local record and external event have different lifecycles.",
+      "review_requirements": "Owner and integration steward review calendar disconnect, event linkage, retries and remote-copy scope.",
+      "trigger": "Visit closure and completion of authorized provider reconciliation."
+    },
+    "catalog_master": {
+      "approval_status": "PROPOSED",
+      "candidate_days_after_trigger": null,
+      "disposition": "review_minimization",
+      "label": "Business reference and profile master",
+      "rationale": "Maintain accurate active catalog while minimizing stale identifiable data.",
+      "review_requirements": "Owner distinguishes current reference data, public views and history; review dependent associations.",
+      "trigger": "Confirmed supersession, inactive record or relationship end."
+    },
+    "consent_evidence": {
+      "approval_status": "PROPOSED",
+      "candidate_days_after_trigger": null,
+      "disposition": "preserve_pending_review",
+      "label": "Policy or consent evidence",
+      "rationale": "Review receipts are not proof of legal acceptance, and should not be altered to imply acceptance.",
+      "review_requirements": "Privacy and corporate policy approver review purpose, document version, related claims and legal obligations.",
+      "trigger": "Supersession or end of the related relationship with evidence review."
+    },
+    "credential_lifecycle": {
+      "approval_status": "PROPOSED",
+      "candidate_days_after_trigger": null,
+      "disposition": "review_minimization",
+      "label": "Credential lifecycle",
+      "rationale": "Separate invalidation from record deletion. Do not retain usable credentials as evidence.",
+      "review_requirements": "Security reviews revocation, dependent services and residual copies; revoke promptly through approved workflow.",
+      "trigger": "Confirmed revocation, replacement or account/connection closure."
+    },
+    "estimate_history": {
+      "approval_status": "PROPOSED",
+      "candidate_days_after_trigger": null,
+      "disposition": "preserve_pending_review",
+      "label": "Estimate and price evidence",
+      "rationale": "Do not destroy evidence used in an agreement or contested estimate.",
+      "review_requirements": "Owner reviews version history, pricing provenance, agreement linkage and reproducibility.",
+      "trigger": "Supersession or job closure after related pricing decisions are final."
+    },
+    "financial_evidence": {
+      "approval_status": "PROPOSED",
+      "candidate_days_after_trigger": null,
+      "disposition": "preserve_pending_review",
+      "label": "Financial and agreement evidence",
+      "rationale": "Never assume a time limit or erase financial history to satisfy a generic cleanup.",
+      "review_requirements": "Payment owner, privacy and corporate policy approver review applicable obligations, processor evidence and immutable journal.",
+      "trigger": "Final reconciliation and resolution of payments, refunds, disputes and related obligations."
+    },
+    "framework_history": {
+      "approval_status": "PROPOSED",
+      "candidate_days_after_trigger": null,
+      "disposition": "preserve_pending_review",
+      "label": "Framework installation history",
+      "rationale": "Migration history is operational state, not general-purpose application data.",
+      "review_requirements": "Custodian and platform owner verify release and restore dependencies.",
+      "trigger": "Retirement of the deployment/database following documented replacement and rollback review."
+    },
+    "identities": {
+      "approval_status": "PROPOSED",
+      "candidate_days_after_trigger": null,
+      "disposition": "review_minimization",
+      "label": "Account and identity history",
+      "rationale": "Account closure does not automatically authorize removal of all linked records.",
+      "review_requirements": "Privacy and owner review authentication, role history, fraud controls, linked service records and retained evidence.",
+      "trigger": "Verified closure, deactivation or privacy request."
+    },
+    "job_history": {
+      "approval_status": "PROPOSED",
+      "candidate_days_after_trigger": null,
+      "disposition": "preserve_pending_review",
+      "label": "Repair, property and communications history",
+      "rationale": "Retain necessary lifecycle evidence until authorized disposition.",
+      "review_requirements": "Owner and privacy review participant rights, communications, property authorization and dispute evidence.",
+      "trigger": "Final service closure and resolution of linked cases or obligations."
+    },
+    "operational_delivery": {
+      "approval_status": "PROPOSED",
+      "candidate_days_after_trigger": null,
+      "disposition": "review_minimization",
+      "label": "Queue and processing work",
+      "rationale": "Queue payloads can include private data; preserve necessary independent evidence without keeping unnecessary copies.",
+      "review_requirements": "Custodian verifies idempotency, outstanding work, payload minimization and related audit evidence.",
+      "trigger": "Confirmed terminal completion, exhausted/closed retry or supersession after dependencies settle."
+    },
+    "operational_telemetry": {
+      "approval_status": "PROPOSED",
+      "candidate_days_after_trigger": 90,
+      "disposition": "review_minimization",
+      "label": "Routine operational health information",
+      "rationale": "Candidate 90-day review/disposition window for routine telemetry only; not automatic deletion.",
+      "review_requirements": "Platform owner and security review incident linkage, monitoring history, backup retention and operational needs.",
+      "trigger": "Recorded health check or closure of linked incident, review later if incident evidence is needed."
+    },
+    "partner_history": {
+      "approval_status": "PROPOSED",
+      "candidate_days_after_trigger": null,
+      "disposition": "preserve_pending_review",
+      "label": "Partner request and member linkage",
+      "rationale": "Avoid removing deduplication or request-link evidence while retries or disputes remain.",
+      "review_requirements": "Integration owner and privacy review tenant boundaries, retries, contractual evidence and counterpart obligations.",
+      "trigger": "Verified contract/member/request closure and reconciliation of outstanding operations."
+    },
+    "private_attachments": {
+      "approval_status": "PROPOSED",
+      "candidate_days_after_trigger": null,
+      "disposition": "review_minimization",
+      "label": "Private media and documents",
+      "rationale": "Row deletion alone does not remove private files or derived copies.",
+      "review_requirements": "Privacy and owner check file copies, previews, links, object storage, consent, disputes and holds.",
+      "trigger": "Verified closure of purpose, verification or job and confirmed file dependency review."
+    },
+    "security_evidence": {
+      "approval_status": "PROPOSED",
+      "candidate_days_after_trigger": null,
+      "disposition": "preserve_pending_review",
+      "label": "Security and administrative evidence",
+      "rationale": "Do not remove evidence of active incidents or audit history.",
+      "review_requirements": "Security and privacy assess incident, abuse and accountability evidence and applicable hold requirements.",
+      "trigger": "Recorded event or final closure of linked investigation, whichever requires longer review."
+    },
+    "support_evidence": {
+      "approval_status": "PROPOSED",
+      "candidate_days_after_trigger": null,
+      "disposition": "preserve_pending_review",
+      "label": "Support and dispute case evidence",
+      "rationale": "Protect records still necessary to investigate or resolve a case.",
+      "review_requirements": "Owner, privacy and security review disputed records, open requests, communications and hold status.",
+      "trigger": "Final case closure and resolution of linked issues."
+    },
+    "transient_expired": {
+      "approval_status": "PROPOSED",
+      "candidate_days_after_trigger": 7,
+      "disposition": "review_minimization",
+      "label": "Expired temporary state",
+      "rationale": "Candidate maximum post-expiry cleanup target for transient data, not an effective schedule.",
+      "review_requirements": "Owner and security verify actual configured TTL, revocation and dependencies; current TTL remains authoritative.",
+      "trigger": "Confirmed expiry or invalidation; no active session or workflow depends on it."
+    }
+  },
+  "roles": {
+    "account_owner": {
+      "appointment_status": "PROPOSED",
+      "label": "Account administration (proposed role)",
+      "responsibility": "Accountable for business purpose, quality, access review and retention proposal in assigned domains."
+    },
+    "contractor": {
+      "appointment_status": "PROPOSED",
+      "label": "Contractor",
+      "responsibility": "Own profile or assigned job workflow only."
+    },
+    "contractor_owner": {
+      "appointment_status": "PROPOSED",
+      "label": "Contractor operations (proposed role)",
+      "responsibility": "Accountable for business purpose, quality, access review and retention proposal in assigned domains."
+    },
+    "contractor_steward": {
+      "appointment_status": "PROPOSED",
+      "label": "Contractor catalog steward",
+      "responsibility": "Maintains dictionary definitions, quality exceptions and change evidence; coordinates owner decisions."
+    },
+    "customer": {
+      "appointment_status": "PROPOSED",
+      "label": "Customer",
+      "responsibility": "Own account or authorized property/job workflow only."
+    },
+    "estimating_steward": {
+      "appointment_status": "PROPOSED",
+      "label": "Estimating steward",
+      "responsibility": "Maintains dictionary definitions, quality exceptions and change evidence; coordinates owner decisions."
+    },
+    "identity_steward": {
+      "appointment_status": "PROPOSED",
+      "label": "Identity steward",
+      "responsibility": "Maintains dictionary definitions, quality exceptions and change evidence; coordinates owner decisions."
+    },
+    "integration_owner": {
+      "appointment_status": "PROPOSED",
+      "label": "Integration operations (proposed role)",
+      "responsibility": "Accountable for business purpose, quality, access review and retention proposal in assigned domains."
+    },
+    "partner_client": {
+      "appointment_status": "PROPOSED",
+      "label": "Partner client",
+      "responsibility": "Tenant-scoped approved contract, no generic data access."
+    },
+    "partner_steward": {
+      "appointment_status": "PROPOSED",
+      "label": "Partner integration steward",
+      "responsibility": "Maintains dictionary definitions, quality exceptions and change evidence; coordinates owner decisions."
+    },
+    "payment_operator": {
+      "appointment_status": "PROPOSED",
+      "label": "Payment operator",
+      "responsibility": "Authorized payment or reconciliation workflow; independent approval gates remain."
+    },
+    "payment_owner": {
+      "appointment_status": "PROPOSED",
+      "label": "Payment operations (proposed role)",
+      "responsibility": "Accountable for business purpose, quality, access review and retention proposal in assigned domains."
+    },
+    "payment_steward": {
+      "appointment_status": "PROPOSED",
+      "label": "Payment data steward",
+      "responsibility": "Maintains dictionary definitions, quality exceptions and change evidence; coordinates owner decisions."
+    },
+    "platform_owner": {
+      "appointment_status": "PROPOSED",
+      "label": "Platform operations (proposed role)",
+      "responsibility": "Accountable for business purpose, quality, access review and retention proposal in assigned domains."
+    },
+    "platform_steward": {
+      "appointment_status": "PROPOSED",
+      "label": "Platform data steward",
+      "responsibility": "Maintains dictionary definitions, quality exceptions and change evidence; coordinates owner decisions."
+    },
+    "policy_approver": {
+      "appointment_status": "PROPOSED",
+      "label": "Corporate policy approver",
+      "responsibility": "Confirms business policy decisions after appropriate review and authorizes effective dates in restricted approval records."
+    },
+    "privacy_owner": {
+      "appointment_status": "PROPOSED",
+      "label": "Privacy administration (proposed role)",
+      "responsibility": "Accountable for business purpose, quality, access review and retention proposal in assigned domains."
+    },
+    "privacy_reviewer": {
+      "appointment_status": "PROPOSED",
+      "label": "Privacy reviewer",
+      "responsibility": "Reviews data use, privacy requests, retention and restricted disclosures."
+    },
+    "privacy_steward": {
+      "appointment_status": "PROPOSED",
+      "label": "Consent and privacy steward",
+      "responsibility": "Maintains dictionary definitions, quality exceptions and change evidence; coordinates owner decisions."
+    },
+    "provider_service": {
+      "appointment_status": "PROPOSED",
+      "label": "Provider service identity",
+      "responsibility": "Only necessary fields under approved integration configuration and consent."
+    },
+    "repair_steward": {
+      "appointment_status": "PROPOSED",
+      "label": "Repair and property steward",
+      "responsibility": "Maintains dictionary definitions, quality exceptions and change evidence; coordinates owner decisions."
+    },
+    "scheduling_steward": {
+      "appointment_status": "PROPOSED",
+      "label": "Scheduling steward",
+      "responsibility": "Maintains dictionary definitions, quality exceptions and change evidence; coordinates owner decisions."
+    },
+    "security_reviewer": {
+      "appointment_status": "PROPOSED",
+      "label": "Security reviewer",
+      "responsibility": "Reviews access boundaries, credential handling, audit and incidents."
+    },
+    "service_owner": {
+      "appointment_status": "PROPOSED",
+      "label": "Service operations (proposed role)",
+      "responsibility": "Accountable for business purpose, quality, access review and retention proposal in assigned domains."
+    },
+    "support_operator": {
+      "appointment_status": "PROPOSED",
+      "label": "Support operator",
+      "responsibility": "Assigned support cases only; limited operational views."
+    },
+    "technical_custodian": {
+      "appointment_status": "PROPOSED",
+      "label": "Technical custodian",
+      "responsibility": "Implements approved controls, backup and restore procedures; no independent policy approval."
+    }
+  },
+  "status": "PROPOSED_NOT_ENFORCED",
+  "tables": {
+    "admin_audit_logs": {
+      "classification": "Restricted",
+      "domain": "Platform operations",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "action": "Restricted",
+        "admin_user_id": "Restricted",
+        "created_at": "Restricted",
+        "http_method": "Internal",
+        "id": "Restricted",
+        "ip_address": "Restricted",
+        "metadata": "Restricted",
+        "request_uuid": "Restricted",
+        "resource_id": "Restricted",
+        "resource_type": "Confidential",
+        "route_name": "Restricted",
+        "route_path": "Restricted",
+        "status_code": "Internal",
+        "summary": "Restricted",
+        "user_agent": "Restricted"
+      },
+      "retention_profile": "security_evidence"
+    },
+    "badges": {
+      "classification": "Confidential",
+      "domain": "Contractor and service catalog",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "created_at": "Confidential",
+        "description": "Restricted",
+        "id": "Confidential",
+        "is_active": "Internal",
+        "name": "Internal",
+        "slug": "Internal",
+        "updated_at": "Confidential"
+      },
+      "retention_profile": "catalog_master"
+    },
+    "blocked_ips": {
+      "classification": "Restricted",
+      "domain": "Identity and access",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "active": "Restricted",
+        "blocked_at": "Restricted",
+        "blocked_by": "Restricted",
+        "blocked_until": "Restricted",
+        "created_at": "Restricted",
+        "id": "Restricted",
+        "ip_address": "Restricted",
+        "reason": "Restricted",
+        "unblocked_at": "Restricted",
+        "unblocked_by": "Restricted",
+        "updated_at": "Restricted"
+      },
+      "retention_profile": "security_evidence"
+    },
+    "cache": {
+      "classification": "Restricted",
+      "domain": "Platform operations",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "expiration": "Internal",
+        "key": "Restricted",
+        "value": "Restricted"
+      },
+      "retention_profile": "transient_expired"
+    },
+    "cache_locks": {
+      "classification": "Restricted",
+      "domain": "Platform operations",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "expiration": "Internal",
+        "key": "Restricted",
+        "owner": "Restricted"
+      },
+      "retention_profile": "transient_expired"
+    },
+    "calendar_connections": {
+      "classification": "Restricted",
+      "domain": "Scheduling and calendar",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "access_token": "Restricted",
+        "code_verifier": "Restricted",
+        "created_at": "Restricted",
+        "id": "Restricted",
+        "identity_hash": "Restricted",
+        "last_error": "Restricted",
+        "last_sync_at": "Restricted",
+        "next_sync_at": "Restricted",
+        "provider": "Restricted",
+        "refresh_token": "Restricted",
+        "state_expires_at": "Restricted",
+        "state_hash": "Restricted",
+        "status": "Restricted",
+        "token_expires_at": "Restricted",
+        "updated_at": "Restricted",
+        "user_id": "Restricted"
+      },
+      "retention_profile": "credential_lifecycle"
+    },
+    "calendar_event_links": {
+      "classification": "Restricted",
+      "domain": "Scheduling and calendar",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "applied_hash": "Restricted",
+        "attempts": "Internal",
+        "calendar_connection_id": "Restricted",
+        "created_at": "Restricted",
+        "event_key": "Restricted",
+        "id": "Restricted",
+        "job_appointment_id": "Restricted",
+        "last_attempt_at": "Restricted",
+        "last_error": "Restricted",
+        "last_success_at": "Restricted",
+        "remote_event_id": "Restricted",
+        "retry_at": "Restricted",
+        "status": "Restricted",
+        "updated_at": "Restricted"
+      },
+      "retention_profile": "appointment_history"
+    },
+    "change_orders": {
+      "classification": "Confidential",
+      "domain": "Property and repair",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "created_at": "Confidential",
+        "description": "Restricted",
+        "id": "Confidential",
+        "job_id": "Confidential",
+        "price_delta": "Restricted",
+        "requested_by": "Confidential",
+        "status": "Confidential",
+        "updated_at": "Confidential"
+      },
+      "retention_profile": "job_history"
+    },
+    "contractor_badges": {
+      "classification": "Confidential",
+      "domain": "Contractor and service catalog",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "admin_notes": "Restricted",
+        "assigned_at": "Confidential",
+        "assigned_by": "Restricted",
+        "badge_id": "Confidential",
+        "contractor_profile_id": "Confidential",
+        "created_at": "Confidential",
+        "id": "Confidential",
+        "updated_at": "Confidential"
+      },
+      "retention_profile": "catalog_master"
+    },
+    "contractor_documents": {
+      "classification": "Confidential",
+      "domain": "Contractor and service catalog",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "created_at": "Confidential",
+        "document_type": "Restricted",
+        "expires_at": "Confidential",
+        "file_size": "Restricted",
+        "id": "Confidential",
+        "mime_type": "Restricted",
+        "notes": "Restricted",
+        "original_filename": "Restricted",
+        "stored_filename": "Restricted",
+        "updated_at": "Confidential",
+        "user_id": "Confidential",
+        "verification_status": "Confidential",
+        "verified_at": "Confidential",
+        "verified_by": "Restricted"
+      },
+      "retention_profile": "private_attachments"
+    },
+    "contractor_employees": {
+      "classification": "Confidential",
+      "domain": "Contractor and service catalog",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "contractor_profile_id": "Confidential",
+        "created_at": "Confidential",
+        "email": "Restricted",
+        "id": "Confidential",
+        "name": "Restricted",
+        "phone": "Restricted",
+        "role": "Confidential",
+        "status": "Confidential",
+        "updated_at": "Confidential",
+        "user_id": "Confidential"
+      },
+      "retention_profile": "catalog_master"
+    },
+    "contractor_invitations": {
+      "classification": "Restricted",
+      "domain": "Identity and access",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "accepted_at": "Restricted",
+        "accepted_user_id": "Restricted",
+        "business_name": "Confidential",
+        "created_at": "Restricted",
+        "email": "Restricted",
+        "expires_at": "Restricted",
+        "id": "Restricted",
+        "invited_by": "Restricted",
+        "name": "Restricted",
+        "revoked_at": "Restricted",
+        "sent_at": "Restricted",
+        "service_area": "Confidential",
+        "token_hash": "Restricted",
+        "updated_at": "Restricted"
+      },
+      "retention_profile": "credential_lifecycle"
+    },
+    "contractor_profiles": {
+      "classification": "Confidential",
+      "domain": "Contractor and service catalog",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "background_check_status": "Restricted",
+        "bio": "Confidential",
+        "business_address": "Restricted",
+        "business_city": "Confidential",
+        "business_name": "Confidential",
+        "business_phone": "Restricted",
+        "business_state": "Confidential",
+        "business_type": "Confidential",
+        "business_zip": "Confidential",
+        "coi_path": "Restricted",
+        "created_at": "Confidential",
+        "emergency_availability": "Confidential",
+        "emergency_service": "Confidential",
+        "id": "Confidential",
+        "insurance_expiration_date": "Restricted",
+        "is_contractor": "Confidential",
+        "is_public": "Confidential",
+        "is_verified": "Restricted",
+        "license_expiration_date": "Restricted",
+        "license_number": "Restricted",
+        "local_license": "Restricted",
+        "phone": "Restricted",
+        "profile_photo_path": "Restricted",
+        "sales_tax_license": "Restricted",
+        "service_agreement": "Restricted",
+        "service_area": "Confidential",
+        "state_license": "Restricted",
+        "status": "Confidential",
+        "stripe_account_id": "Confidential",
+        "stripe_charges_enabled": "Restricted",
+        "stripe_details_submitted": "Restricted",
+        "stripe_payouts_enabled": "Restricted",
+        "surety_bond_path": "Restricted",
+        "updated_at": "Confidential",
+        "user_id": "Confidential",
+        "verified": "Restricted",
+        "verified_at": "Confidential",
+        "verified_by": "Restricted",
+        "website": "Confidential",
+        "year_established": "Confidential",
+        "years_experience": "Confidential"
+      },
+      "retention_profile": "catalog_master"
+    },
+    "disputes": {
+      "classification": "Confidential",
+      "domain": "Property and repair",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "created_at": "Confidential",
+        "details": "Restricted",
+        "id": "Confidential",
+        "job_id": "Confidential",
+        "opened_by": "Confidential",
+        "reason": "Restricted",
+        "resolution_notes": "Restricted",
+        "resolved_at": "Confidential",
+        "resolved_by": "Restricted",
+        "status": "Confidential",
+        "updated_at": "Confidential"
+      },
+      "retention_profile": "support_evidence"
+    },
+    "documents": {
+      "classification": "Confidential",
+      "domain": "Contractor and service catalog",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "admin_notes": "Restricted",
+        "created_at": "Confidential",
+        "file_path": "Restricted",
+        "handyman_id": "Confidential",
+        "id": "Confidential",
+        "reviewed_at": "Confidential",
+        "reviewed_by": "Restricted",
+        "status": "Confidential",
+        "type": "Confidential",
+        "updated_at": "Confidential",
+        "verified": "Restricted"
+      },
+      "retention_profile": "private_attachments"
+    },
+    "estimate_pricing_profiles": {
+      "classification": "Confidential",
+      "domain": "Estimating",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "active": "Confidential",
+        "created_at": "Confidential",
+        "hourly_wage": "Restricted",
+        "id": "Confidential",
+        "insurance_percent": "Restricted",
+        "material_markup_percent": "Restricted",
+        "name": "Confidential",
+        "overhead_percent": "Restricted",
+        "payroll_burden_percent": "Restricted",
+        "profit_percent": "Restricted",
+        "tools_percent": "Restricted",
+        "travel_flat_fee": "Restricted",
+        "uncertainty_percent": "Restricted",
+        "updated_at": "Confidential",
+        "user_id": "Confidential"
+      },
+      "retention_profile": "estimate_history"
+    },
+    "handyman_skills": {
+      "classification": "Confidential",
+      "domain": "Contractor and service catalog",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "created_at": "Confidential",
+        "handyman_id": "Confidential",
+        "id": "Confidential",
+        "proficiency_level": "Confidential",
+        "skill_id": "Confidential",
+        "updated_at": "Confidential"
+      },
+      "retention_profile": "catalog_master"
+    },
+    "job_activities": {
+      "classification": "Confidential",
+      "domain": "Property and repair",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "activity_type": "Confidential",
+        "created_at": "Confidential",
+        "description": "Restricted",
+        "id": "Confidential",
+        "job_id": "Confidential",
+        "metadata": "Restricted",
+        "updated_at": "Confidential",
+        "user_id": "Confidential"
+      },
+      "retention_profile": "job_history"
+    },
+    "job_appointments": {
+      "classification": "Restricted",
+      "domain": "Scheduling and calendar",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "actual_ended_at": "Restricted",
+        "actual_started_at": "Restricted",
+        "confirmed_by": "Confidential",
+        "contractor_id": "Restricted",
+        "created_at": "Restricted",
+        "customer_id": "Restricted",
+        "ends_at": "Confidential",
+        "id": "Restricted",
+        "job_id": "Restricted",
+        "kind": "Restricted",
+        "proposed_by": "Confidential",
+        "revision": "Confidential",
+        "starts_at": "Confidential",
+        "status": "Restricted",
+        "timezone": "Confidential",
+        "updated_at": "Restricted"
+      },
+      "retention_profile": "appointment_history"
+    },
+    "job_estimate_revisions": {
+      "classification": "Confidential",
+      "domain": "Estimating",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "action": "Confidential",
+        "created_at": "Confidential",
+        "id": "Confidential",
+        "job_estimate_id": "Confidential",
+        "snapshot": "Restricted",
+        "updated_at": "Confidential",
+        "user_id": "Confidential"
+      },
+      "retention_profile": "estimate_history"
+    },
+    "job_estimates": {
+      "classification": "Confidential",
+      "domain": "Estimating",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "accepted_at": "Confidential",
+        "accepted_price": "Restricted",
+        "actual_hours": "Confidential",
+        "actual_material_cost": "Restricted",
+        "analysis_error": "Restricted",
+        "analysis_model": "Restricted",
+        "analysis_provider": "Restricted",
+        "assumptions": "Restricted",
+        "completed_at": "Confidential",
+        "confidence": "Confidential",
+        "contractor_quote": "Restricted",
+        "created_at": "Confidential",
+        "created_by_user_id": "Confidential",
+        "estimate_high": "Restricted",
+        "estimate_low": "Restricted",
+        "estimated_hours_high": "Confidential",
+        "estimated_hours_low": "Confidential",
+        "final_invoice": "Restricted",
+        "follow_up_questions": "Restricted",
+        "id": "Confidential",
+        "insurance_cost_high": "Restricted",
+        "insurance_cost_low": "Restricted",
+        "intake_answers": "Restricted",
+        "job_id": "Confidential",
+        "labor_cost_high": "Restricted",
+        "labor_cost_low": "Restricted",
+        "material_cost_high": "Restricted",
+        "material_cost_low": "Restricted",
+        "materials": "Restricted",
+        "overhead_cost_high": "Restricted",
+        "overhead_cost_low": "Restricted",
+        "photo_count": "Confidential",
+        "pricing_snapshot": "Restricted",
+        "profit_high": "Restricted",
+        "profit_low": "Restricted",
+        "project_type": "Confidential",
+        "quoted_at": "Confidential",
+        "reviewed_by_user_id": "Confidential",
+        "risk_flags": "Restricted",
+        "scope_summary": "Restricted",
+        "status": "Confidential",
+        "steps": "Restricted",
+        "tools_cost_high": "Restricted",
+        "tools_cost_low": "Restricted",
+        "travel_cost": "Restricted",
+        "updated_at": "Confidential",
+        "version": "Confidential",
+        "zip_code": "Restricted"
+      },
+      "retention_profile": "estimate_history"
+    },
+    "job_images": {
+      "classification": "Confidential",
+      "domain": "Property and repair",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "created_at": "Confidential",
+        "id": "Confidential",
+        "image_path": "Restricted",
+        "job_id": "Confidential",
+        "updated_at": "Confidential"
+      },
+      "retention_profile": "private_attachments"
+    },
+    "job_messages": {
+      "classification": "Confidential",
+      "domain": "Property and repair",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "created_at": "Confidential",
+        "id": "Confidential",
+        "job_id": "Confidential",
+        "message": "Restricted",
+        "message_type": "Restricted",
+        "read_at": "Confidential",
+        "sender_user_id": "Confidential",
+        "updated_at": "Confidential"
+      },
+      "retention_profile": "job_history"
+    },
+    "jobs": {
+      "classification": "Confidential",
+      "domain": "Property and repair",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "address": "Restricted",
+        "agreed_price": "Restricted",
+        "created_at": "Confidential",
+        "customer_id": "Confidential",
+        "handyman_id": "Confidential",
+        "id": "Confidential",
+        "initial_description": "Restricted",
+        "lat": "Restricted",
+        "lng": "Restricted",
+        "onsite_contact_name": "Restricted",
+        "onsite_contact_phone": "Restricted",
+        "property_id": "Confidential",
+        "skills": "Confidential",
+        "status": "Confidential",
+        "updated_at": "Confidential"
+      },
+      "retention_profile": "job_history"
+    },
+    "legal_document_reviews": {
+      "classification": "Restricted",
+      "domain": "Privacy and consent",
+      "environment_scope": "staging_only",
+      "fields": {
+        "document_hashes": "Restricted",
+        "fingerprint": "Restricted",
+        "id": "Restricted",
+        "kind": "Restricted",
+        "reviewed_at": "Restricted",
+        "source": "Restricted",
+        "statement": "Restricted",
+        "user_id": "Restricted",
+        "version": "Restricted"
+      },
+      "retention_profile": "consent_evidence"
+    },
+    "login_attempts": {
+      "classification": "Restricted",
+      "domain": "Identity and access",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "created_at": "Restricted",
+        "email": "Restricted",
+        "id": "Restricted",
+        "ip_address": "Restricted",
+        "outcome": "Restricted",
+        "recent_ip_failures": "Restricted",
+        "risk_level": "Restricted",
+        "risk_score": "Restricted",
+        "successful": "Restricted",
+        "targeted_accounts": "Restricted",
+        "user_agent": "Restricted",
+        "user_id": "Restricted"
+      },
+      "retention_profile": "security_evidence"
+    },
+    "material_prices": {
+      "classification": "Confidential",
+      "domain": "Estimating",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "active": "Internal",
+        "category": "Internal",
+        "created_at": "Confidential",
+        "high_unit_price": "Confidential",
+        "id": "Confidential",
+        "low_unit_price": "Confidential",
+        "name": "Internal",
+        "normalized_name": "Internal",
+        "observed_at": "Confidential",
+        "source_name": "Confidential",
+        "source_url": "Confidential",
+        "unit": "Internal",
+        "unit_price": "Confidential",
+        "updated_at": "Confidential",
+        "zip_code": "Confidential"
+      },
+      "retention_profile": "estimate_history"
+    },
+    "migrations": {
+      "classification": "Restricted",
+      "domain": "Platform operations",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "batch": "Internal",
+        "id": "Restricted",
+        "migration": "Internal"
+      },
+      "retention_profile": "framework_history"
+    },
+    "oidc_flow_tokens": {
+      "classification": "Restricted",
+      "domain": "Identity and access",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "claims": "Restricted",
+        "consumed_at": "Restricted",
+        "created_at": "Restricted",
+        "email": "Restricted",
+        "email_verified": "Restricted",
+        "expires_at": "Restricted",
+        "id": "Restricted",
+        "issuer": "Restricted",
+        "name": "Restricted",
+        "provider": "Restricted",
+        "purpose": "Restricted",
+        "subject": "Restricted",
+        "token_hash": "Restricted",
+        "updated_at": "Restricted",
+        "user_id": "Restricted"
+      },
+      "retention_profile": "transient_expired"
+    },
+    "oidc_identities": {
+      "classification": "Restricted",
+      "domain": "Identity and access",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "created_at": "Restricted",
+        "id": "Restricted",
+        "issuer": "Restricted",
+        "issuer_hash": "Restricted",
+        "last_login_at": "Restricted",
+        "last_seen_email": "Restricted",
+        "provider": "Restricted",
+        "subject": "Restricted",
+        "subject_hash": "Restricted",
+        "updated_at": "Restricted",
+        "user_id": "Restricted"
+      },
+      "retention_profile": "identities"
+    },
+    "operation_runs": {
+      "classification": "Restricted",
+      "domain": "Platform operations",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "artifact_disk": "Restricted",
+        "artifact_path": "Restricted",
+        "artifact_sha256": "Restricted",
+        "artifact_size_bytes": "Restricted",
+        "created_at": "Restricted",
+        "details": "Restricted",
+        "duration_ms": "Internal",
+        "finished_at": "Restricted",
+        "id": "Restricted",
+        "operation": "Restricted",
+        "started_at": "Restricted",
+        "status": "Restricted",
+        "summary": "Restricted",
+        "updated_at": "Restricted"
+      },
+      "retention_profile": "operational_delivery"
+    },
+    "partner_api_clients": {
+      "classification": "Restricted",
+      "domain": "Partner integrations",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "active": "Restricted",
+        "api_token_hash": "Restricted",
+        "created_at": "Restricted",
+        "created_by": "Restricted",
+        "id": "Restricted",
+        "last_used_at": "Restricted",
+        "name": "Confidential",
+        "scopes": "Restricted",
+        "slug": "Confidential",
+        "token_hint": "Restricted",
+        "updated_at": "Restricted",
+        "webhook_secret": "Restricted",
+        "webhook_url": "Restricted"
+      },
+      "retention_profile": "credential_lifecycle"
+    },
+    "partner_member_accounts": {
+      "classification": "Restricted",
+      "domain": "Partner integrations",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "created_at": "Restricted",
+        "external_member_id": "Restricted",
+        "id": "Restricted",
+        "last_confirmed_at": "Restricted",
+        "membership_status": "Restricted",
+        "partner_api_client_id": "Restricted",
+        "updated_at": "Restricted",
+        "user_id": "Restricted"
+      },
+      "retention_profile": "partner_history"
+    },
+    "partner_service_requests": {
+      "classification": "Restricted",
+      "domain": "Partner integrations",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "created_at": "Restricted",
+        "external_request_id": "Restricted",
+        "id": "Restricted",
+        "job_id": "Restricted",
+        "last_status_at": "Restricted",
+        "partner_api_client_id": "Restricted",
+        "partner_member_account_id": "Restricted",
+        "scheduled_for": "Confidential",
+        "scheduling_reference": "Restricted",
+        "updated_at": "Restricted"
+      },
+      "retention_profile": "partner_history"
+    },
+    "partner_v2_operations": {
+      "classification": "Restricted",
+      "domain": "Partner integrations",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "action": "Restricted",
+        "created_at": "Restricted",
+        "ends_at": "Restricted",
+        "external_operation_id": "Restricted",
+        "id": "Restricted",
+        "operation": "Restricted",
+        "partner_service_request_id": "Restricted",
+        "request_fingerprint": "Restricted",
+        "starts_at": "Restricted",
+        "target_appointment_id": "Restricted",
+        "target_revision": "Confidential",
+        "timezone": "Confidential",
+        "updated_at": "Restricted"
+      },
+      "retention_profile": "partner_history"
+    },
+    "password_reset_tokens": {
+      "classification": "Restricted",
+      "domain": "Identity and access",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "created_at": "Restricted",
+        "email": "Restricted",
+        "token": "Restricted"
+      },
+      "retention_profile": "transient_expired"
+    },
+    "payment_agreement_consents": {
+      "classification": "Restricted",
+      "domain": "Payments",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "actor_id": "Restricted",
+        "actor_role": "Restricted",
+        "agreement_sha256": "Restricted",
+        "created_at": "Restricted",
+        "decision_key": "Restricted",
+        "event_type": "Restricted",
+        "id": "Restricted",
+        "payment_agreement_id": "Restricted"
+      },
+      "retention_profile": "financial_evidence"
+    },
+    "payment_agreements": {
+      "classification": "Restricted",
+      "domain": "Payments",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "agreement_kind": "Restricted",
+        "agreement_sha256": "Restricted",
+        "amount_cents": "Restricted",
+        "contractor_id": "Restricted",
+        "created_at": "Restricted",
+        "created_by_actor_id": "Restricted",
+        "currency": "Restricted",
+        "customer_id": "Restricted",
+        "id": "Restricted",
+        "included_change_orders": "Restricted",
+        "job_id": "Restricted",
+        "payment_model": "Restricted",
+        "platform_fee_basis_points": "Restricted",
+        "platform_fee_cents": "Restricted",
+        "policy_version": "Restricted",
+        "previous_agreement_id": "Restricted",
+        "schedule_snapshot": "Restricted",
+        "scope_sha256": "Restricted",
+        "scope_snapshot": "Restricted",
+        "version": "Restricted"
+      },
+      "retention_profile": "financial_evidence"
+    },
+    "payment_installments": {
+      "classification": "Restricted",
+      "domain": "Payments",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "amount_cents": "Restricted",
+        "collection_trigger": "Restricted",
+        "created_at": "Restricted",
+        "currency": "Restricted",
+        "id": "Restricted",
+        "installment_sha256": "Restricted",
+        "milestone_key": "Restricted",
+        "payable_key": "Restricted",
+        "payment_agreement_id": "Restricted",
+        "payment_id": "Restricted",
+        "platform_fee_cents": "Restricted",
+        "sequence": "Restricted",
+        "source_change_order_id": "Restricted",
+        "transfer_group": "Restricted"
+      },
+      "retention_profile": "financial_evidence"
+    },
+    "payment_journal_entries": {
+      "classification": "Restricted",
+      "domain": "Payments",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "actor_id": "Restricted",
+        "amount_cents": "Restricted",
+        "created_at": "Restricted",
+        "currency": "Restricted",
+        "details": "Restricted",
+        "entry_key": "Restricted",
+        "entry_type": "Restricted",
+        "id": "Restricted",
+        "payment_id": "Restricted",
+        "stripe_event_receipt_id": "Restricted",
+        "stripe_object_id": "Restricted"
+      },
+      "retention_profile": "financial_evidence"
+    },
+    "payments": {
+      "classification": "Restricted",
+      "domain": "Payments",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "amount_cents": "Restricted",
+        "contractor_id": "Restricted",
+        "created_at": "Restricted",
+        "currency": "Restricted",
+        "customer_id": "Restricted",
+        "id": "Restricted",
+        "job_id": "Restricted",
+        "metadata": "Restricted",
+        "paid_at": "Restricted",
+        "platform_fee_cents": "Restricted",
+        "refunded_at": "Restricted",
+        "status": "Restricted",
+        "stripe_payment_intent_id": "Restricted",
+        "updated_at": "Restricted"
+      },
+      "retention_profile": "financial_evidence"
+    },
+    "profile_claims": {
+      "classification": "Confidential",
+      "domain": "Contractor and service catalog",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "admin_notes": "Restricted",
+        "business_email": "Restricted",
+        "business_phone": "Restricted",
+        "claimant_user_id": "Confidential",
+        "contractor_profile_id": "Confidential",
+        "created_at": "Confidential",
+        "id": "Confidential",
+        "message": "Restricted",
+        "proof_document_path": "Restricted",
+        "reviewed_at": "Confidential",
+        "reviewed_by": "Restricted",
+        "status": "Confidential",
+        "updated_at": "Confidential"
+      },
+      "retention_profile": "catalog_master"
+    },
+    "properties": {
+      "classification": "Confidential",
+      "domain": "Property and repair",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "address_line_2": "Restricted",
+        "apartment": "Restricted",
+        "city": "Restricted",
+        "county": "Restricted",
+        "created_at": "Confidential",
+        "description": "Restricted",
+        "id": "Confidential",
+        "owner_user_id": "Confidential",
+        "state": "Restricted",
+        "street_address": "Restricted",
+        "updated_at": "Confidential",
+        "zip": "Restricted"
+      },
+      "retention_profile": "job_history"
+    },
+    "property_images": {
+      "classification": "Confidential",
+      "domain": "Property and repair",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "created_at": "Confidential",
+        "id": "Confidential",
+        "image_path": "Restricted",
+        "property_id": "Confidential",
+        "updated_at": "Confidential"
+      },
+      "retention_profile": "private_attachments"
+    },
+    "property_users": {
+      "classification": "Confidential",
+      "domain": "Property and repair",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "created_at": "Confidential",
+        "id": "Confidential",
+        "property_id": "Confidential",
+        "updated_at": "Confidential",
+        "user_id": "Confidential"
+      },
+      "retention_profile": "job_history"
+    },
+    "queue_failed_jobs": {
+      "classification": "Restricted",
+      "domain": "Platform operations",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "connection": "Internal",
+        "exception": "Restricted",
+        "failed_at": "Restricted",
+        "id": "Restricted",
+        "payload": "Restricted",
+        "queue": "Internal",
+        "uuid": "Restricted"
+      },
+      "retention_profile": "operational_delivery"
+    },
+    "queue_job_batches": {
+      "classification": "Restricted",
+      "domain": "Platform operations",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "cancelled_at": "Restricted",
+        "created_at": "Restricted",
+        "failed_job_ids": "Restricted",
+        "failed_jobs": "Internal",
+        "finished_at": "Restricted",
+        "id": "Restricted",
+        "name": "Confidential",
+        "options": "Restricted",
+        "pending_jobs": "Internal",
+        "total_jobs": "Internal"
+      },
+      "retention_profile": "operational_delivery"
+    },
+    "queue_jobs": {
+      "classification": "Restricted",
+      "domain": "Platform operations",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "attempts": "Internal",
+        "available_at": "Restricted",
+        "created_at": "Restricted",
+        "id": "Restricted",
+        "payload": "Restricted",
+        "queue": "Internal",
+        "reserved_at": "Restricted"
+      },
+      "retention_profile": "operational_delivery"
+    },
+    "reports": {
+      "classification": "Confidential",
+      "domain": "Property and repair",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "admin_notes": "Restricted",
+        "contractor_profile_id": "Confidential",
+        "created_at": "Confidential",
+        "details": "Restricted",
+        "id": "Confidential",
+        "job_id": "Confidential",
+        "reason": "Restricted",
+        "reported_user_id": "Confidential",
+        "reporter_id": "Confidential",
+        "reviewed_at": "Confidential",
+        "reviewed_by": "Restricted",
+        "status": "Confidential",
+        "updated_at": "Confidential"
+      },
+      "retention_profile": "support_evidence"
+    },
+    "reviews": {
+      "classification": "Confidential",
+      "domain": "Contractor and service catalog",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "admin_notes": "Restricted",
+        "comment": "Restricted",
+        "contractor_profile_id": "Confidential",
+        "created_at": "Confidential",
+        "customer_id": "Confidential",
+        "handyman_id": "Confidential",
+        "id": "Confidential",
+        "is_visible": "Confidential",
+        "job_id": "Confidential",
+        "moderated_at": "Confidential",
+        "moderated_by": "Restricted",
+        "rating": "Confidential",
+        "updated_at": "Confidential"
+      },
+      "retention_profile": "catalog_master"
+    },
+    "sessions": {
+      "classification": "Restricted",
+      "domain": "Identity and access",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "id": "Restricted",
+        "ip_address": "Restricted",
+        "last_activity": "Restricted",
+        "payload": "Restricted",
+        "user_agent": "Restricted",
+        "user_id": "Restricted"
+      },
+      "retention_profile": "transient_expired"
+    },
+    "skills": {
+      "classification": "Confidential",
+      "domain": "Contractor and service catalog",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "category": "Internal",
+        "created_at": "Confidential",
+        "id": "Confidential",
+        "name": "Internal",
+        "updated_at": "Confidential"
+      },
+      "retention_profile": "catalog_master"
+    },
+    "stripe_event_processing": {
+      "classification": "Restricted",
+      "domain": "Payments",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "attempts": "Restricted",
+        "created_at": "Restricted",
+        "id": "Restricted",
+        "last_attempt_at": "Restricted",
+        "last_error_code": "Restricted",
+        "lease_expires_at": "Restricted",
+        "lease_token": "Restricted",
+        "processed_at": "Restricted",
+        "status": "Restricted",
+        "stripe_event_receipt_id": "Restricted",
+        "updated_at": "Restricted"
+      },
+      "retention_profile": "financial_evidence"
+    },
+    "stripe_event_receipts": {
+      "classification": "Restricted",
+      "domain": "Payments",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "api_version": "Restricted",
+        "created_at": "Restricted",
+        "event_type": "Restricted",
+        "id": "Restricted",
+        "livemode": "Restricted",
+        "payload_encrypted": "Restricted",
+        "payload_sha256": "Restricted",
+        "stripe_account_id": "Restricted",
+        "stripe_created_at": "Restricted",
+        "stripe_event_id": "Restricted"
+      },
+      "retention_profile": "financial_evidence"
+    },
+    "stripe_operation_processing": {
+      "classification": "Restricted",
+      "domain": "Payments",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "attempts": "Restricted",
+        "completed_at": "Restricted",
+        "created_at": "Restricted",
+        "id": "Restricted",
+        "last_attempt_at": "Restricted",
+        "last_error_code": "Restricted",
+        "lease_expires_at": "Restricted",
+        "lease_token": "Restricted",
+        "operation_request_id": "Restricted",
+        "status": "Restricted",
+        "stripe_object_id": "Restricted",
+        "updated_at": "Restricted"
+      },
+      "retention_profile": "financial_evidence"
+    },
+    "stripe_operation_requests": {
+      "classification": "Restricted",
+      "domain": "Payments",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "actor_id": "Restricted",
+        "created_at": "Restricted",
+        "credential_sha256": "Restricted",
+        "id": "Restricted",
+        "idempotency_key": "Restricted",
+        "operation_key": "Restricted",
+        "operation_type": "Restricted",
+        "payload_encrypted": "Restricted",
+        "payload_sha256": "Restricted",
+        "payment_installment_id": "Restricted",
+        "retry_until": "Restricted",
+        "stripe_api_version": "Restricted"
+      },
+      "retention_profile": "financial_evidence"
+    },
+    "support_cases": {
+      "classification": "Restricted",
+      "domain": "Platform operations",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "admin_notes": "Restricted",
+        "assigned_admin_id": "Restricted",
+        "case_number": "Restricted",
+        "category": "Confidential",
+        "closed_at": "Restricted",
+        "created_at": "Restricted",
+        "description": "Restricted",
+        "escalated_at": "Restricted",
+        "escalation_level": "Restricted",
+        "first_responded_at": "Restricted",
+        "first_response_due_at": "Restricted",
+        "id": "Restricted",
+        "job_id": "Restricted",
+        "last_activity_at": "Restricted",
+        "resolution_due_at": "Restricted",
+        "resolution_overdue_alerted_at": "Restricted",
+        "resolved_at": "Restricted",
+        "response_overdue_alerted_at": "Restricted",
+        "severity": "Restricted",
+        "status": "Restricted",
+        "subject": "Restricted",
+        "updated_at": "Restricted",
+        "user_id": "Restricted"
+      },
+      "retention_profile": "support_evidence"
+    },
+    "uptime_checks": {
+      "classification": "Restricted",
+      "domain": "Platform operations",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "alert_sent": "Internal",
+        "checked_at": "Restricted",
+        "consecutive_failures": "Internal",
+        "created_at": "Restricted",
+        "error_message": "Restricted",
+        "id": "Restricted",
+        "response_time_ms": "Internal",
+        "status": "Restricted",
+        "status_code": "Internal",
+        "target_key": "Internal",
+        "target_name": "Internal",
+        "target_url": "Restricted",
+        "updated_at": "Restricted"
+      },
+      "retention_profile": "operational_telemetry"
+    },
+    "user_roles": {
+      "classification": "Restricted",
+      "domain": "Identity and access",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "created_at": "Restricted",
+        "id": "Restricted",
+        "role": "Restricted",
+        "updated_at": "Restricted",
+        "user_id": "Restricted"
+      },
+      "retention_profile": "identities"
+    },
+    "users": {
+      "classification": "Restricted",
+      "domain": "Identity and access",
+      "environment_scope": "source_candidate",
+      "fields": {
+        "account_status": "Restricted",
+        "address": "Restricted",
+        "company_id": "Restricted",
+        "created_at": "Restricted",
+        "email": "Restricted",
+        "email_verified_at": "Restricted",
+        "id": "Restricted",
+        "last_login_at": "Restricted",
+        "lat": "Restricted",
+        "lng": "Restricted",
+        "name": "Restricted",
+        "password": "Restricted",
+        "phone": "Restricted",
+        "remember_token": "Restricted",
+        "role": "Restricted",
+        "suspended_at": "Restricted",
+        "suspended_by": "Restricted",
+        "suspension_reason": "Restricted",
+        "updated_at": "Restricted",
+        "username": "Restricted"
+      },
+      "retention_profile": "identities"
+    }
+  }
+}
