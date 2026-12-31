@@ -94,3 +94,11 @@ The opt-in CLI executes the 13 existing logical predicates on the explicitly
 guarded staging database; it exports counts, not individual rows. The offline
 dashboard accepts a complete capture with its own structural snapshot.
 No production, provider, automatic remediation, or access/retention policy changes.
+
+### M6.3.7 — Governance monitoring
+
+[Private staging governance monitoring](monitoring/README.md) adds content-addressed
+aggregate assessment history, explicit versioned structural/source baselines,
+schema and local integration-contract drift, comparable per-rule trends, private
+alert-ready reports, and opt-in staging scheduling instructions. No scheduler,
+production assessment, external alert delivery or policy enforcement is installed.
