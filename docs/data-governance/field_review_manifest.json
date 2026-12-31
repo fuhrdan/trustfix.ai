@@ -1,0 +1,1246 @@
+{
+  "fields": [
+    {
+      "column": "http_method",
+      "prior_status": "Unclassified",
+      "table": "admin_audit_logs"
+    },
+    {
+      "column": "request_uuid",
+      "prior_status": "Unclassified",
+      "table": "admin_audit_logs"
+    },
+    {
+      "column": "resource_type",
+      "prior_status": "Unclassified",
+      "table": "admin_audit_logs"
+    },
+    {
+      "column": "route_name",
+      "prior_status": "Unclassified",
+      "table": "admin_audit_logs"
+    },
+    {
+      "column": "route_path",
+      "prior_status": "Unclassified",
+      "table": "admin_audit_logs"
+    },
+    {
+      "column": "status_code",
+      "prior_status": "Unclassified",
+      "table": "admin_audit_logs"
+    },
+    {
+      "column": "summary",
+      "prior_status": "Unclassified",
+      "table": "admin_audit_logs"
+    },
+    {
+      "column": "is_active",
+      "prior_status": "Unclassified",
+      "table": "badges"
+    },
+    {
+      "column": "name",
+      "prior_status": "Unclassified",
+      "table": "badges"
+    },
+    {
+      "column": "slug",
+      "prior_status": "Unclassified",
+      "table": "badges"
+    },
+    {
+      "column": "id",
+      "prior_status": "missing",
+      "table": "blocked_ips"
+    },
+    {
+      "column": "ip_address",
+      "prior_status": "missing",
+      "table": "blocked_ips"
+    },
+    {
+      "column": "reason",
+      "prior_status": "missing",
+      "table": "blocked_ips"
+    },
+    {
+      "column": "blocked_by",
+      "prior_status": "missing",
+      "table": "blocked_ips"
+    },
+    {
+      "column": "blocked_at",
+      "prior_status": "missing",
+      "table": "blocked_ips"
+    },
+    {
+      "column": "blocked_until",
+      "prior_status": "missing",
+      "table": "blocked_ips"
+    },
+    {
+      "column": "active",
+      "prior_status": "missing",
+      "table": "blocked_ips"
+    },
+    {
+      "column": "unblocked_at",
+      "prior_status": "missing",
+      "table": "blocked_ips"
+    },
+    {
+      "column": "unblocked_by",
+      "prior_status": "missing",
+      "table": "blocked_ips"
+    },
+    {
+      "column": "created_at",
+      "prior_status": "missing",
+      "table": "blocked_ips"
+    },
+    {
+      "column": "updated_at",
+      "prior_status": "missing",
+      "table": "blocked_ips"
+    },
+    {
+      "column": "expiration",
+      "prior_status": "Unclassified",
+      "table": "cache"
+    },
+    {
+      "column": "key",
+      "prior_status": "Unclassified",
+      "table": "cache"
+    },
+    {
+      "column": "value",
+      "prior_status": "Unclassified",
+      "table": "cache"
+    },
+    {
+      "column": "expiration",
+      "prior_status": "Unclassified",
+      "table": "cache_locks"
+    },
+    {
+      "column": "key",
+      "prior_status": "Unclassified",
+      "table": "cache_locks"
+    },
+    {
+      "column": "owner",
+      "prior_status": "Unclassified",
+      "table": "cache_locks"
+    },
+    {
+      "column": "attempts",
+      "prior_status": "Unclassified",
+      "table": "calendar_event_links"
+    },
+    {
+      "column": "price_delta",
+      "prior_status": "Unclassified",
+      "table": "change_orders"
+    },
+    {
+      "column": "requested_by",
+      "prior_status": "Unclassified",
+      "table": "change_orders"
+    },
+    {
+      "column": "assigned_by",
+      "prior_status": "Unclassified",
+      "table": "contractor_badges"
+    },
+    {
+      "column": "document_type",
+      "prior_status": "Unclassified",
+      "table": "contractor_documents"
+    },
+    {
+      "column": "file_size",
+      "prior_status": "Unclassified",
+      "table": "contractor_documents"
+    },
+    {
+      "column": "mime_type",
+      "prior_status": "Unclassified",
+      "table": "contractor_documents"
+    },
+    {
+      "column": "verified_by",
+      "prior_status": "Unclassified",
+      "table": "contractor_documents"
+    },
+    {
+      "column": "name",
+      "prior_status": "Unclassified",
+      "table": "contractor_employees"
+    },
+    {
+      "column": "business_name",
+      "prior_status": "Unclassified",
+      "table": "contractor_invitations"
+    },
+    {
+      "column": "invited_by",
+      "prior_status": "Unclassified",
+      "table": "contractor_invitations"
+    },
+    {
+      "column": "name",
+      "prior_status": "Unclassified",
+      "table": "contractor_invitations"
+    },
+    {
+      "column": "service_area",
+      "prior_status": "Unclassified",
+      "table": "contractor_invitations"
+    },
+    {
+      "column": "background_check_status",
+      "prior_status": "Unclassified",
+      "table": "contractor_profiles"
+    },
+    {
+      "column": "bio",
+      "prior_status": "Unclassified",
+      "table": "contractor_profiles"
+    },
+    {
+      "column": "business_city",
+      "prior_status": "Unclassified",
+      "table": "contractor_profiles"
+    },
+    {
+      "column": "business_name",
+      "prior_status": "Unclassified",
+      "table": "contractor_profiles"
+    },
+    {
+      "column": "business_state",
+      "prior_status": "Unclassified",
+      "table": "contractor_profiles"
+    },
+    {
+      "column": "business_type",
+      "prior_status": "Unclassified",
+      "table": "contractor_profiles"
+    },
+    {
+      "column": "business_zip",
+      "prior_status": "Unclassified",
+      "table": "contractor_profiles"
+    },
+    {
+      "column": "emergency_availability",
+      "prior_status": "Unclassified",
+      "table": "contractor_profiles"
+    },
+    {
+      "column": "emergency_service",
+      "prior_status": "Unclassified",
+      "table": "contractor_profiles"
+    },
+    {
+      "column": "insurance_expiration_date",
+      "prior_status": "Unclassified",
+      "table": "contractor_profiles"
+    },
+    {
+      "column": "is_contractor",
+      "prior_status": "Unclassified",
+      "table": "contractor_profiles"
+    },
+    {
+      "column": "is_public",
+      "prior_status": "Unclassified",
+      "table": "contractor_profiles"
+    },
+    {
+      "column": "is_verified",
+      "prior_status": "Unclassified",
+      "table": "contractor_profiles"
+    },
+    {
+      "column": "license_expiration_date",
+      "prior_status": "Unclassified",
+      "table": "contractor_profiles"
+    },
+    {
+      "column": "license_number",
+      "prior_status": "Unclassified",
+      "table": "contractor_profiles"
+    },
+    {
+      "column": "local_license",
+      "prior_status": "Unclassified",
+      "table": "contractor_profiles"
+    },
+    {
+      "column": "sales_tax_license",
+      "prior_status": "Unclassified",
+      "table": "contractor_profiles"
+    },
+    {
+      "column": "service_agreement",
+      "prior_status": "Unclassified",
+      "table": "contractor_profiles"
+    },
+    {
+      "column": "service_area",
+      "prior_status": "Unclassified",
+      "table": "contractor_profiles"
+    },
+    {
+      "column": "state_license",
+      "prior_status": "Unclassified",
+      "table": "contractor_profiles"
+    },
+    {
+      "column": "stripe_charges_enabled",
+      "prior_status": "Unclassified",
+      "table": "contractor_profiles"
+    },
+    {
+      "column": "stripe_payouts_enabled",
+      "prior_status": "Unclassified",
+      "table": "contractor_profiles"
+    },
+    {
+      "column": "verified",
+      "prior_status": "Unclassified",
+      "table": "contractor_profiles"
+    },
+    {
+      "column": "verified_by",
+      "prior_status": "Unclassified",
+      "table": "contractor_profiles"
+    },
+    {
+      "column": "website",
+      "prior_status": "Unclassified",
+      "table": "contractor_profiles"
+    },
+    {
+      "column": "year_established",
+      "prior_status": "Unclassified",
+      "table": "contractor_profiles"
+    },
+    {
+      "column": "years_experience",
+      "prior_status": "Unclassified",
+      "table": "contractor_profiles"
+    },
+    {
+      "column": "opened_by",
+      "prior_status": "Unclassified",
+      "table": "disputes"
+    },
+    {
+      "column": "resolved_by",
+      "prior_status": "Unclassified",
+      "table": "disputes"
+    },
+    {
+      "column": "reviewed_by",
+      "prior_status": "Unclassified",
+      "table": "documents"
+    },
+    {
+      "column": "verified",
+      "prior_status": "Unclassified",
+      "table": "documents"
+    },
+    {
+      "column": "active",
+      "prior_status": "Unclassified",
+      "table": "estimate_pricing_profiles"
+    },
+    {
+      "column": "hourly_wage",
+      "prior_status": "Unclassified",
+      "table": "estimate_pricing_profiles"
+    },
+    {
+      "column": "insurance_percent",
+      "prior_status": "Unclassified",
+      "table": "estimate_pricing_profiles"
+    },
+    {
+      "column": "material_markup_percent",
+      "prior_status": "Unclassified",
+      "table": "estimate_pricing_profiles"
+    },
+    {
+      "column": "name",
+      "prior_status": "Unclassified",
+      "table": "estimate_pricing_profiles"
+    },
+    {
+      "column": "overhead_percent",
+      "prior_status": "Unclassified",
+      "table": "estimate_pricing_profiles"
+    },
+    {
+      "column": "payroll_burden_percent",
+      "prior_status": "Unclassified",
+      "table": "estimate_pricing_profiles"
+    },
+    {
+      "column": "profit_percent",
+      "prior_status": "Unclassified",
+      "table": "estimate_pricing_profiles"
+    },
+    {
+      "column": "tools_percent",
+      "prior_status": "Unclassified",
+      "table": "estimate_pricing_profiles"
+    },
+    {
+      "column": "travel_flat_fee",
+      "prior_status": "Unclassified",
+      "table": "estimate_pricing_profiles"
+    },
+    {
+      "column": "uncertainty_percent",
+      "prior_status": "Unclassified",
+      "table": "estimate_pricing_profiles"
+    },
+    {
+      "column": "proficiency_level",
+      "prior_status": "Unclassified",
+      "table": "handyman_skills"
+    },
+    {
+      "column": "activity_type",
+      "prior_status": "Unclassified",
+      "table": "job_activities"
+    },
+    {
+      "column": "confirmed_by",
+      "prior_status": "Unclassified",
+      "table": "job_appointments"
+    },
+    {
+      "column": "proposed_by",
+      "prior_status": "Unclassified",
+      "table": "job_appointments"
+    },
+    {
+      "column": "accepted_price",
+      "prior_status": "Unclassified",
+      "table": "job_estimates"
+    },
+    {
+      "column": "actual_hours",
+      "prior_status": "Unclassified",
+      "table": "job_estimates"
+    },
+    {
+      "column": "actual_material_cost",
+      "prior_status": "Unclassified",
+      "table": "job_estimates"
+    },
+    {
+      "column": "analysis_model",
+      "prior_status": "Unclassified",
+      "table": "job_estimates"
+    },
+    {
+      "column": "analysis_provider",
+      "prior_status": "Unclassified",
+      "table": "job_estimates"
+    },
+    {
+      "column": "assumptions",
+      "prior_status": "Unclassified",
+      "table": "job_estimates"
+    },
+    {
+      "column": "confidence",
+      "prior_status": "Unclassified",
+      "table": "job_estimates"
+    },
+    {
+      "column": "contractor_quote",
+      "prior_status": "Unclassified",
+      "table": "job_estimates"
+    },
+    {
+      "column": "estimate_high",
+      "prior_status": "Unclassified",
+      "table": "job_estimates"
+    },
+    {
+      "column": "estimate_low",
+      "prior_status": "Unclassified",
+      "table": "job_estimates"
+    },
+    {
+      "column": "estimated_hours_high",
+      "prior_status": "Unclassified",
+      "table": "job_estimates"
+    },
+    {
+      "column": "estimated_hours_low",
+      "prior_status": "Unclassified",
+      "table": "job_estimates"
+    },
+    {
+      "column": "final_invoice",
+      "prior_status": "Unclassified",
+      "table": "job_estimates"
+    },
+    {
+      "column": "follow_up_questions",
+      "prior_status": "Unclassified",
+      "table": "job_estimates"
+    },
+    {
+      "column": "insurance_cost_high",
+      "prior_status": "Unclassified",
+      "table": "job_estimates"
+    },
+    {
+      "column": "insurance_cost_low",
+      "prior_status": "Unclassified",
+      "table": "job_estimates"
+    },
+    {
+      "column": "intake_answers",
+      "prior_status": "Unclassified",
+      "table": "job_estimates"
+    },
+    {
+      "column": "labor_cost_high",
+      "prior_status": "Unclassified",
+      "table": "job_estimates"
+    },
+    {
+      "column": "labor_cost_low",
+      "prior_status": "Unclassified",
+      "table": "job_estimates"
+    },
+    {
+      "column": "material_cost_high",
+      "prior_status": "Unclassified",
+      "table": "job_estimates"
+    },
+    {
+      "column": "material_cost_low",
+      "prior_status": "Unclassified",
+      "table": "job_estimates"
+    },
+    {
+      "column": "materials",
+      "prior_status": "Unclassified",
+      "table": "job_estimates"
+    },
+    {
+      "column": "overhead_cost_high",
+      "prior_status": "Unclassified",
+      "table": "job_estimates"
+    },
+    {
+      "column": "overhead_cost_low",
+      "prior_status": "Unclassified",
+      "table": "job_estimates"
+    },
+    {
+      "column": "photo_count",
+      "prior_status": "Unclassified",
+      "table": "job_estimates"
+    },
+    {
+      "column": "profit_high",
+      "prior_status": "Unclassified",
+      "table": "job_estimates"
+    },
+    {
+      "column": "profit_low",
+      "prior_status": "Unclassified",
+      "table": "job_estimates"
+    },
+    {
+      "column": "project_type",
+      "prior_status": "Unclassified",
+      "table": "job_estimates"
+    },
+    {
+      "column": "risk_flags",
+      "prior_status": "Unclassified",
+      "table": "job_estimates"
+    },
+    {
+      "column": "scope_summary",
+      "prior_status": "Unclassified",
+      "table": "job_estimates"
+    },
+    {
+      "column": "steps",
+      "prior_status": "Unclassified",
+      "table": "job_estimates"
+    },
+    {
+      "column": "tools_cost_high",
+      "prior_status": "Unclassified",
+      "table": "job_estimates"
+    },
+    {
+      "column": "tools_cost_low",
+      "prior_status": "Unclassified",
+      "table": "job_estimates"
+    },
+    {
+      "column": "travel_cost",
+      "prior_status": "Unclassified",
+      "table": "job_estimates"
+    },
+    {
+      "column": "version",
+      "prior_status": "Unclassified",
+      "table": "job_estimates"
+    },
+    {
+      "column": "zip_code",
+      "prior_status": "Unclassified",
+      "table": "job_estimates"
+    },
+    {
+      "column": "agreed_price",
+      "prior_status": "Unclassified",
+      "table": "jobs"
+    },
+    {
+      "column": "lat",
+      "prior_status": "Unclassified",
+      "table": "jobs"
+    },
+    {
+      "column": "lng",
+      "prior_status": "Unclassified",
+      "table": "jobs"
+    },
+    {
+      "column": "onsite_contact_name",
+      "prior_status": "Unclassified",
+      "table": "jobs"
+    },
+    {
+      "column": "skills",
+      "prior_status": "Unclassified",
+      "table": "jobs"
+    },
+    {
+      "column": "fingerprint",
+      "prior_status": "Unclassified",
+      "table": "legal_document_reviews"
+    },
+    {
+      "column": "source",
+      "prior_status": "Unclassified",
+      "table": "legal_document_reviews"
+    },
+    {
+      "column": "statement",
+      "prior_status": "Unclassified",
+      "table": "legal_document_reviews"
+    },
+    {
+      "column": "version",
+      "prior_status": "Unclassified",
+      "table": "legal_document_reviews"
+    },
+    {
+      "column": "id",
+      "prior_status": "missing",
+      "table": "login_attempts"
+    },
+    {
+      "column": "user_id",
+      "prior_status": "missing",
+      "table": "login_attempts"
+    },
+    {
+      "column": "email",
+      "prior_status": "missing",
+      "table": "login_attempts"
+    },
+    {
+      "column": "ip_address",
+      "prior_status": "missing",
+      "table": "login_attempts"
+    },
+    {
+      "column": "user_agent",
+      "prior_status": "missing",
+      "table": "login_attempts"
+    },
+    {
+      "column": "successful",
+      "prior_status": "missing",
+      "table": "login_attempts"
+    },
+    {
+      "column": "outcome",
+      "prior_status": "missing",
+      "table": "login_attempts"
+    },
+    {
+      "column": "risk_level",
+      "prior_status": "missing",
+      "table": "login_attempts"
+    },
+    {
+      "column": "risk_score",
+      "prior_status": "missing",
+      "table": "login_attempts"
+    },
+    {
+      "column": "recent_ip_failures",
+      "prior_status": "missing",
+      "table": "login_attempts"
+    },
+    {
+      "column": "targeted_accounts",
+      "prior_status": "missing",
+      "table": "login_attempts"
+    },
+    {
+      "column": "created_at",
+      "prior_status": "missing",
+      "table": "login_attempts"
+    },
+    {
+      "column": "active",
+      "prior_status": "Unclassified",
+      "table": "material_prices"
+    },
+    {
+      "column": "category",
+      "prior_status": "Unclassified",
+      "table": "material_prices"
+    },
+    {
+      "column": "high_unit_price",
+      "prior_status": "Unclassified",
+      "table": "material_prices"
+    },
+    {
+      "column": "low_unit_price",
+      "prior_status": "Unclassified",
+      "table": "material_prices"
+    },
+    {
+      "column": "name",
+      "prior_status": "Unclassified",
+      "table": "material_prices"
+    },
+    {
+      "column": "normalized_name",
+      "prior_status": "Unclassified",
+      "table": "material_prices"
+    },
+    {
+      "column": "source_name",
+      "prior_status": "Unclassified",
+      "table": "material_prices"
+    },
+    {
+      "column": "source_url",
+      "prior_status": "Unclassified",
+      "table": "material_prices"
+    },
+    {
+      "column": "unit",
+      "prior_status": "Unclassified",
+      "table": "material_prices"
+    },
+    {
+      "column": "unit_price",
+      "prior_status": "Unclassified",
+      "table": "material_prices"
+    },
+    {
+      "column": "zip_code",
+      "prior_status": "Unclassified",
+      "table": "material_prices"
+    },
+    {
+      "column": "issuer",
+      "prior_status": "Unclassified",
+      "table": "oidc_flow_tokens"
+    },
+    {
+      "column": "name",
+      "prior_status": "Unclassified",
+      "table": "oidc_flow_tokens"
+    },
+    {
+      "column": "purpose",
+      "prior_status": "Unclassified",
+      "table": "oidc_flow_tokens"
+    },
+    {
+      "column": "subject",
+      "prior_status": "Unclassified",
+      "table": "oidc_flow_tokens"
+    },
+    {
+      "column": "issuer",
+      "prior_status": "Unclassified",
+      "table": "oidc_identities"
+    },
+    {
+      "column": "subject",
+      "prior_status": "Unclassified",
+      "table": "oidc_identities"
+    },
+    {
+      "column": "artifact_disk",
+      "prior_status": "Unclassified",
+      "table": "operation_runs"
+    },
+    {
+      "column": "artifact_path",
+      "prior_status": "Unclassified",
+      "table": "operation_runs"
+    },
+    {
+      "column": "artifact_sha256",
+      "prior_status": "Unclassified",
+      "table": "operation_runs"
+    },
+    {
+      "column": "artifact_size_bytes",
+      "prior_status": "Unclassified",
+      "table": "operation_runs"
+    },
+    {
+      "column": "duration_ms",
+      "prior_status": "Unclassified",
+      "table": "operation_runs"
+    },
+    {
+      "column": "summary",
+      "prior_status": "Unclassified",
+      "table": "operation_runs"
+    },
+    {
+      "column": "active",
+      "prior_status": "Unclassified",
+      "table": "partner_api_clients"
+    },
+    {
+      "column": "created_by",
+      "prior_status": "Unclassified",
+      "table": "partner_api_clients"
+    },
+    {
+      "column": "name",
+      "prior_status": "Unclassified",
+      "table": "partner_api_clients"
+    },
+    {
+      "column": "scopes",
+      "prior_status": "Unclassified",
+      "table": "partner_api_clients"
+    },
+    {
+      "column": "slug",
+      "prior_status": "Unclassified",
+      "table": "partner_api_clients"
+    },
+    {
+      "column": "webhook_url",
+      "prior_status": "Unclassified",
+      "table": "partner_api_clients"
+    },
+    {
+      "column": "scheduled_for",
+      "prior_status": "Unclassified",
+      "table": "partner_service_requests"
+    },
+    {
+      "column": "scheduling_reference",
+      "prior_status": "Unclassified",
+      "table": "partner_service_requests"
+    },
+    {
+      "column": "target_revision",
+      "prior_status": "Unclassified",
+      "table": "partner_v2_operations"
+    },
+    {
+      "column": "timezone",
+      "prior_status": "Unclassified",
+      "table": "partner_v2_operations"
+    },
+    {
+      "column": "actor_role",
+      "prior_status": "Unclassified",
+      "table": "payment_agreement_consents"
+    },
+    {
+      "column": "decision_key",
+      "prior_status": "Unclassified",
+      "table": "payment_agreement_consents"
+    },
+    {
+      "column": "agreement_kind",
+      "prior_status": "Unclassified",
+      "table": "payment_agreements"
+    },
+    {
+      "column": "currency",
+      "prior_status": "Unclassified",
+      "table": "payment_agreements"
+    },
+    {
+      "column": "included_change_orders",
+      "prior_status": "Unclassified",
+      "table": "payment_agreements"
+    },
+    {
+      "column": "payment_model",
+      "prior_status": "Unclassified",
+      "table": "payment_agreements"
+    },
+    {
+      "column": "platform_fee_basis_points",
+      "prior_status": "Unclassified",
+      "table": "payment_agreements"
+    },
+    {
+      "column": "policy_version",
+      "prior_status": "Unclassified",
+      "table": "payment_agreements"
+    },
+    {
+      "column": "scope_sha256",
+      "prior_status": "Unclassified",
+      "table": "payment_agreements"
+    },
+    {
+      "column": "version",
+      "prior_status": "Unclassified",
+      "table": "payment_agreements"
+    },
+    {
+      "column": "collection_trigger",
+      "prior_status": "Unclassified",
+      "table": "payment_installments"
+    },
+    {
+      "column": "currency",
+      "prior_status": "Unclassified",
+      "table": "payment_installments"
+    },
+    {
+      "column": "installment_sha256",
+      "prior_status": "Unclassified",
+      "table": "payment_installments"
+    },
+    {
+      "column": "milestone_key",
+      "prior_status": "Unclassified",
+      "table": "payment_installments"
+    },
+    {
+      "column": "sequence",
+      "prior_status": "Unclassified",
+      "table": "payment_installments"
+    },
+    {
+      "column": "transfer_group",
+      "prior_status": "Unclassified",
+      "table": "payment_installments"
+    },
+    {
+      "column": "entry_type",
+      "prior_status": "Unclassified",
+      "table": "payment_journal_entries"
+    },
+    {
+      "column": "reviewed_by",
+      "prior_status": "Unclassified",
+      "table": "profile_claims"
+    },
+    {
+      "column": "apartment",
+      "prior_status": "Unclassified",
+      "table": "properties"
+    },
+    {
+      "column": "city",
+      "prior_status": "Unclassified",
+      "table": "properties"
+    },
+    {
+      "column": "county",
+      "prior_status": "Unclassified",
+      "table": "properties"
+    },
+    {
+      "column": "state",
+      "prior_status": "Unclassified",
+      "table": "properties"
+    },
+    {
+      "column": "zip",
+      "prior_status": "Unclassified",
+      "table": "properties"
+    },
+    {
+      "column": "connection",
+      "prior_status": "Unclassified",
+      "table": "queue_failed_jobs"
+    },
+    {
+      "column": "queue",
+      "prior_status": "Unclassified",
+      "table": "queue_failed_jobs"
+    },
+    {
+      "column": "uuid",
+      "prior_status": "Unclassified",
+      "table": "queue_failed_jobs"
+    },
+    {
+      "column": "failed_job_ids",
+      "prior_status": "Unclassified",
+      "table": "queue_job_batches"
+    },
+    {
+      "column": "failed_jobs",
+      "prior_status": "Unclassified",
+      "table": "queue_job_batches"
+    },
+    {
+      "column": "name",
+      "prior_status": "Unclassified",
+      "table": "queue_job_batches"
+    },
+    {
+      "column": "options",
+      "prior_status": "Unclassified",
+      "table": "queue_job_batches"
+    },
+    {
+      "column": "pending_jobs",
+      "prior_status": "Unclassified",
+      "table": "queue_job_batches"
+    },
+    {
+      "column": "total_jobs",
+      "prior_status": "Unclassified",
+      "table": "queue_job_batches"
+    },
+    {
+      "column": "attempts",
+      "prior_status": "Unclassified",
+      "table": "queue_jobs"
+    },
+    {
+      "column": "queue",
+      "prior_status": "Unclassified",
+      "table": "queue_jobs"
+    },
+    {
+      "column": "reviewed_by",
+      "prior_status": "Unclassified",
+      "table": "reports"
+    },
+    {
+      "column": "comment",
+      "prior_status": "Unclassified",
+      "table": "reviews"
+    },
+    {
+      "column": "is_visible",
+      "prior_status": "Unclassified",
+      "table": "reviews"
+    },
+    {
+      "column": "moderated_by",
+      "prior_status": "Unclassified",
+      "table": "reviews"
+    },
+    {
+      "column": "rating",
+      "prior_status": "Unclassified",
+      "table": "reviews"
+    },
+    {
+      "column": "last_activity",
+      "prior_status": "Unclassified",
+      "table": "sessions"
+    },
+    {
+      "column": "category",
+      "prior_status": "Unclassified",
+      "table": "skills"
+    },
+    {
+      "column": "name",
+      "prior_status": "Unclassified",
+      "table": "skills"
+    },
+    {
+      "column": "attempts",
+      "prior_status": "Unclassified",
+      "table": "stripe_event_processing"
+    },
+    {
+      "column": "api_version",
+      "prior_status": "Unclassified",
+      "table": "stripe_event_receipts"
+    },
+    {
+      "column": "attempts",
+      "prior_status": "Unclassified",
+      "table": "stripe_operation_processing"
+    },
+    {
+      "column": "credential_sha256",
+      "prior_status": "Unclassified",
+      "table": "stripe_operation_requests"
+    },
+    {
+      "column": "operation_key",
+      "prior_status": "Unclassified",
+      "table": "stripe_operation_requests"
+    },
+    {
+      "column": "operation_type",
+      "prior_status": "Unclassified",
+      "table": "stripe_operation_requests"
+    },
+    {
+      "column": "retry_until",
+      "prior_status": "Unclassified",
+      "table": "stripe_operation_requests"
+    },
+    {
+      "column": "stripe_api_version",
+      "prior_status": "Unclassified",
+      "table": "stripe_operation_requests"
+    },
+    {
+      "column": "case_number",
+      "prior_status": "Unclassified",
+      "table": "support_cases"
+    },
+    {
+      "column": "category",
+      "prior_status": "Unclassified",
+      "table": "support_cases"
+    },
+    {
+      "column": "escalation_level",
+      "prior_status": "Unclassified",
+      "table": "support_cases"
+    },
+    {
+      "column": "severity",
+      "prior_status": "Unclassified",
+      "table": "support_cases"
+    },
+    {
+      "column": "subject",
+      "prior_status": "Unclassified",
+      "table": "support_cases"
+    },
+    {
+      "column": "alert_sent",
+      "prior_status": "Unclassified",
+      "table": "uptime_checks"
+    },
+    {
+      "column": "consecutive_failures",
+      "prior_status": "Unclassified",
+      "table": "uptime_checks"
+    },
+    {
+      "column": "response_time_ms",
+      "prior_status": "Unclassified",
+      "table": "uptime_checks"
+    },
+    {
+      "column": "status_code",
+      "prior_status": "Unclassified",
+      "table": "uptime_checks"
+    },
+    {
+      "column": "target_key",
+      "prior_status": "Unclassified",
+      "table": "uptime_checks"
+    },
+    {
+      "column": "target_name",
+      "prior_status": "Unclassified",
+      "table": "uptime_checks"
+    },
+    {
+      "column": "target_url",
+      "prior_status": "Unclassified",
+      "table": "uptime_checks"
+    },
+    {
+      "column": "id",
+      "prior_status": "missing",
+      "table": "user_roles"
+    },
+    {
+      "column": "user_id",
+      "prior_status": "missing",
+      "table": "user_roles"
+    },
+    {
+      "column": "role",
+      "prior_status": "missing",
+      "table": "user_roles"
+    },
+    {
+      "column": "created_at",
+      "prior_status": "missing",
+      "table": "user_roles"
+    },
+    {
+      "column": "updated_at",
+      "prior_status": "missing",
+      "table": "user_roles"
+    },
+    {
+      "column": "lat",
+      "prior_status": "Unclassified",
+      "table": "users"
+    },
+    {
+      "column": "lng",
+      "prior_status": "Unclassified",
+      "table": "users"
+    },
+    {
+      "column": "name",
+      "prior_status": "Unclassified",
+      "table": "users"
+    },
+    {
+      "column": "suspended_by",
+      "prior_status": "Unclassified",
+      "table": "users"
+    },
+    {
+      "column": "username",
+      "prior_status": "Unclassified",
+      "table": "users"
+    }
+  ],
+  "format": "trustfix-field-review-v1",
+  "review": "M6.3.1 proposed engineering annotations; owner approval and data validation not performed"
+}
