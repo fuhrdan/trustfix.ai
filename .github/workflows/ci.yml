@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Test release tooling and config examples
@@ -63,11 +63,13 @@ jobs:
       TRUSTFIX_UPTIME_MONITORING_ENABLED: 'false'
       TRUSTFIX_BACKUP_ENABLED: 'false'
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Set up PHP and Composer
-        uses: shivammathur/setup-php@bf6b4fbd49ca58e4608c9c89fba0b8d90bd2a39f # 2.35.5
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        env:
+          update: 'false'
         with:
           php-version: ${{ matrix.php }}
           extensions: mbstring, dom, curl, fileinfo, intl, pdo_sqlite, sqlite3, openssl, sodium, gd, zip

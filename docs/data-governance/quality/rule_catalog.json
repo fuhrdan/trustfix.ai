@@ -1,0 +1,1098 @@
+{
+  "evidence": {
+    "backend/app/Http/Controllers/PartnerV2Controller.php": "fa67995d97852e5a1685c37e888181cd23c3bf0c7303ea3ea3c206d0340fefd3",
+    "backend/app/Services/AppointmentService.php": "2cf6ebab51b0a1801427a141d0a46e7e527e11fe3f1c2483ebcf9ebb16e92eb9",
+    "backend/app/Services/CalendarSyncService.php": "a8ac0f8659faae5c285d3976e5288c59d74c4a9fd876cc0f449e6f00f7c48e5d",
+    "backend/app/Services/PaymentAgreementService.php": "ace26328901977edee55a8991d7354c1f678bcc712453557fddddf28e39ef629",
+    "backend/database/migrations/2026_11_03_000300_create_partner_member_accounts_table.php": "5e0f202ecb1a7f9f5d0452e86c22d21a86006b6d79648a13f5440033556a63df",
+    "backend/database/migrations/2026_11_03_000400_create_partner_service_requests_table.php": "d3ec04ef710dc3cf46d56b9e407d7d8bc79aa0fba2b5cce3012c7decb99da2c2",
+    "backend/database/migrations/2026_11_08_000000_create_payment_journal_tables.php": "8c89b62381ad96efef929325faf83d6d027a6a197c1d9fdfab6a9a89f678a941",
+    "backend/database/migrations/2026_11_08_000100_create_payment_agreement_tables.php": "0d5fdd2b3f7f6ab85bbf41981a194bf66bc5060e44533052d5801ea4db5c7f43",
+    "backend/database/migrations/2026_11_08_000200_create_stripe_operation_tables.php": "4f02f875071638dcdfff3b4f1eb833e9b402ef20a54a1886e6a0cfd9da58f96f",
+    "backend/database/migrations/2026_12_19_120000_create_job_appointments_table.php": "45395f327f9e4d9c93ac66ab2038b93cbef91645ae9993443c37b6778e15e8ec",
+    "backend/database/migrations/2026_12_19_130000_create_partner_v2_operations_table.php": "7f0b9ae1bc0927bf4f2ed276ff27ece78049fea7a072da864074eec2c485f611",
+    "backend/database/migrations/2026_12_19_140000_create_calendar_connections_table.php": "dad2f854ee0509b687be01dfd232f0525a5e1ac6b17ce87b54566b68d67ae1b2",
+    "backend/database/migrations/2026_12_19_140100_create_calendar_event_links_table.php": "3de95a94b621b49203cb87b318c2ffec7997d8964ca0227cd2af6c60b3ba5ccd"
+  },
+  "format": "trustfix-quality-v1",
+  "rules": [
+    {
+      "columns": [
+        "starts_at",
+        "revision"
+      ],
+      "description": "Required physical columns cannot be NULL.",
+      "evidence": "backend/database/migrations/2026_12_19_120000_create_job_appointments_table.php",
+      "fixtures": null,
+      "id": "APT-01",
+      "kind": "not_null",
+      "params": {},
+      "table": "job_appointments"
+    },
+    {
+      "columns": [
+        "job_id"
+      ],
+      "description": "Declared referential integrity and deletion policy.",
+      "evidence": "backend/database/migrations/2026_12_19_120000_create_job_appointments_table.php",
+      "fixtures": null,
+      "id": "APT-02",
+      "kind": "foreign_key",
+      "params": {
+        "delete_rule": "RESTRICT",
+        "target_columns": [
+          "id"
+        ],
+        "target_table": "jobs"
+      },
+      "table": "job_appointments"
+    },
+    {
+      "columns": [
+        "customer_id"
+      ],
+      "description": "Declared referential integrity and deletion policy.",
+      "evidence": "backend/database/migrations/2026_12_19_120000_create_job_appointments_table.php",
+      "fixtures": null,
+      "id": "APT-03",
+      "kind": "foreign_key",
+      "params": {
+        "delete_rule": "RESTRICT",
+        "target_columns": [
+          "id"
+        ],
+        "target_table": "users"
+      },
+      "table": "job_appointments"
+    },
+    {
+      "columns": [
+        "contractor_id"
+      ],
+      "description": "Declared referential integrity and deletion policy.",
+      "evidence": "backend/database/migrations/2026_12_19_120000_create_job_appointments_table.php",
+      "fixtures": null,
+      "id": "APT-04",
+      "kind": "foreign_key",
+      "params": {
+        "delete_rule": "RESTRICT",
+        "target_columns": [
+          "id"
+        ],
+        "target_table": "users"
+      },
+      "table": "job_appointments"
+    },
+    {
+      "columns": [
+        "revision"
+      ],
+      "description": "Unsigned integer storage for counts, revisions or minor-unit amounts.",
+      "evidence": "backend/database/migrations/2026_12_19_120000_create_job_appointments_table.php",
+      "fixtures": null,
+      "id": "APT-05",
+      "kind": "unsigned_integer",
+      "params": {},
+      "table": "job_appointments"
+    },
+    {
+      "columns": [
+        "revision"
+      ],
+      "description": "Created revision is one; subsequent revisions increase.",
+      "evidence": "backend/app/Services/AppointmentService.php",
+      "fixtures": {
+        "invalid": [
+          [
+            0
+          ],
+          [
+            -1
+          ],
+          [
+            null
+          ]
+        ],
+        "valid": [
+          [
+            1
+          ],
+          [
+            2
+          ]
+        ]
+      },
+      "id": "APT-06",
+      "kind": "minimum",
+      "params": {
+        "minimum": 1,
+        "nullable": false
+      },
+      "table": "job_appointments"
+    },
+    {
+      "columns": [
+        "partner_api_client_id",
+        "external_member_id"
+      ],
+      "description": "Exact full-column uniqueness; nullable keys retain database NULL semantics.",
+      "evidence": "backend/database/migrations/2026_11_03_000300_create_partner_member_accounts_table.php",
+      "fixtures": null,
+      "id": "PAR-01",
+      "kind": "unique",
+      "params": {},
+      "table": "partner_member_accounts"
+    },
+    {
+      "columns": [
+        "partner_api_client_id",
+        "external_request_id"
+      ],
+      "description": "Exact full-column uniqueness; nullable keys retain database NULL semantics.",
+      "evidence": "backend/database/migrations/2026_11_03_000400_create_partner_service_requests_table.php",
+      "fixtures": null,
+      "id": "PAR-02",
+      "kind": "unique",
+      "params": {},
+      "table": "partner_service_requests"
+    },
+    {
+      "columns": [
+        "job_id"
+      ],
+      "description": "Exact full-column uniqueness; nullable keys retain database NULL semantics.",
+      "evidence": "backend/database/migrations/2026_11_03_000400_create_partner_service_requests_table.php",
+      "fixtures": null,
+      "id": "PAR-03",
+      "kind": "unique",
+      "params": {},
+      "table": "partner_service_requests"
+    },
+    {
+      "columns": [
+        "partner_service_request_id",
+        "operation",
+        "external_operation_id"
+      ],
+      "description": "Exact full-column uniqueness; nullable keys retain database NULL semantics.",
+      "evidence": "backend/database/migrations/2026_12_19_130000_create_partner_v2_operations_table.php",
+      "fixtures": null,
+      "id": "PAR-04",
+      "kind": "unique",
+      "params": {},
+      "table": "partner_v2_operations"
+    },
+    {
+      "columns": [
+        "partner_service_request_id"
+      ],
+      "description": "Declared referential integrity and deletion policy.",
+      "evidence": "backend/database/migrations/2026_12_19_130000_create_partner_v2_operations_table.php",
+      "fixtures": null,
+      "id": "PAR-05",
+      "kind": "foreign_key",
+      "params": {
+        "delete_rule": "CASCADE",
+        "target_columns": [
+          "id"
+        ],
+        "target_table": "partner_service_requests"
+      },
+      "table": "partner_v2_operations"
+    },
+    {
+      "columns": [
+        "target_appointment_id"
+      ],
+      "description": "Declared referential integrity and deletion policy.",
+      "evidence": "backend/database/migrations/2026_12_19_130000_create_partner_v2_operations_table.php",
+      "fixtures": null,
+      "id": "PAR-06",
+      "kind": "foreign_key",
+      "params": {
+        "delete_rule": "RESTRICT",
+        "target_columns": [
+          "id"
+        ],
+        "target_table": "job_appointments"
+      },
+      "table": "partner_v2_operations"
+    },
+    {
+      "columns": [
+        "request_fingerprint"
+      ],
+      "description": "Required physical columns cannot be NULL.",
+      "evidence": "backend/database/migrations/2026_12_19_130000_create_partner_v2_operations_table.php",
+      "fixtures": null,
+      "id": "PAR-07",
+      "kind": "not_null",
+      "params": {},
+      "table": "partner_v2_operations"
+    },
+    {
+      "columns": [
+        "target_revision"
+      ],
+      "description": "Unsigned integer storage for counts, revisions or minor-unit amounts.",
+      "evidence": "backend/database/migrations/2026_12_19_130000_create_partner_v2_operations_table.php",
+      "fixtures": null,
+      "id": "PAR-08",
+      "kind": "unsigned_integer",
+      "params": {},
+      "table": "partner_v2_operations"
+    },
+    {
+      "columns": [
+        "action"
+      ],
+      "description": "Appointment-intent actions are request, reschedule or cancel; create receipts may omit action.",
+      "evidence": "backend/app/Http/Controllers/PartnerV2Controller.php",
+      "fixtures": {
+        "invalid": [
+          [
+            "invalid"
+          ]
+        ],
+        "valid": [
+          [
+            "request"
+          ],
+          [
+            "reschedule"
+          ],
+          [
+            "cancel"
+          ],
+          [
+            null
+          ]
+        ]
+      },
+      "id": "PAR-09",
+      "kind": "allowed_values",
+      "params": {
+        "nullable": true,
+        "values": [
+          "request",
+          "reschedule",
+          "cancel"
+        ]
+      },
+      "table": "partner_v2_operations"
+    },
+    {
+      "columns": [
+        "target_revision"
+      ],
+      "description": "When supplied, the target revision must be positive.",
+      "evidence": "backend/app/Http/Controllers/PartnerV2Controller.php",
+      "fixtures": {
+        "invalid": [
+          [
+            0
+          ],
+          [
+            -1
+          ]
+        ],
+        "valid": [
+          [
+            1
+          ],
+          [
+            null
+          ]
+        ]
+      },
+      "id": "PAR-10",
+      "kind": "minimum",
+      "params": {
+        "minimum": 1,
+        "nullable": true
+      },
+      "table": "partner_v2_operations"
+    },
+    {
+      "columns": [
+        "user_id",
+        "provider"
+      ],
+      "description": "Exact full-column uniqueness; nullable keys retain database NULL semantics.",
+      "evidence": "backend/database/migrations/2026_12_19_140000_create_calendar_connections_table.php",
+      "fixtures": null,
+      "id": "CAL-01",
+      "kind": "unique",
+      "params": {},
+      "table": "calendar_connections"
+    },
+    {
+      "columns": [
+        "state_hash"
+      ],
+      "description": "Exact full-column uniqueness; nullable keys retain database NULL semantics.",
+      "evidence": "backend/database/migrations/2026_12_19_140000_create_calendar_connections_table.php",
+      "fixtures": null,
+      "id": "CAL-02",
+      "kind": "unique",
+      "params": {},
+      "table": "calendar_connections"
+    },
+    {
+      "columns": [
+        "user_id"
+      ],
+      "description": "Declared referential integrity and deletion policy.",
+      "evidence": "backend/database/migrations/2026_12_19_140000_create_calendar_connections_table.php",
+      "fixtures": null,
+      "id": "CAL-03",
+      "kind": "foreign_key",
+      "params": {
+        "delete_rule": "CASCADE",
+        "target_columns": [
+          "id"
+        ],
+        "target_table": "users"
+      },
+      "table": "calendar_connections"
+    },
+    {
+      "columns": [
+        "calendar_connection_id",
+        "job_appointment_id"
+      ],
+      "description": "Exact full-column uniqueness; nullable keys retain database NULL semantics.",
+      "evidence": "backend/database/migrations/2026_12_19_140100_create_calendar_event_links_table.php",
+      "fixtures": null,
+      "id": "CAL-04",
+      "kind": "unique",
+      "params": {},
+      "table": "calendar_event_links"
+    },
+    {
+      "columns": [
+        "event_key"
+      ],
+      "description": "Exact full-column uniqueness; nullable keys retain database NULL semantics.",
+      "evidence": "backend/database/migrations/2026_12_19_140100_create_calendar_event_links_table.php",
+      "fixtures": null,
+      "id": "CAL-05",
+      "kind": "unique",
+      "params": {},
+      "table": "calendar_event_links"
+    },
+    {
+      "columns": [
+        "calendar_connection_id"
+      ],
+      "description": "Declared referential integrity and deletion policy.",
+      "evidence": "backend/database/migrations/2026_12_19_140100_create_calendar_event_links_table.php",
+      "fixtures": null,
+      "id": "CAL-06",
+      "kind": "foreign_key",
+      "params": {
+        "delete_rule": "CASCADE",
+        "target_columns": [
+          "id"
+        ],
+        "target_table": "calendar_connections"
+      },
+      "table": "calendar_event_links"
+    },
+    {
+      "columns": [
+        "job_appointment_id"
+      ],
+      "description": "Declared referential integrity and deletion policy.",
+      "evidence": "backend/database/migrations/2026_12_19_140100_create_calendar_event_links_table.php",
+      "fixtures": null,
+      "id": "CAL-07",
+      "kind": "foreign_key",
+      "params": {
+        "delete_rule": "RESTRICT",
+        "target_columns": [
+          "id"
+        ],
+        "target_table": "job_appointments"
+      },
+      "table": "calendar_event_links"
+    },
+    {
+      "columns": [
+        "attempts"
+      ],
+      "description": "Unsigned integer storage for counts, revisions or minor-unit amounts.",
+      "evidence": "backend/database/migrations/2026_12_19_140100_create_calendar_event_links_table.php",
+      "fixtures": null,
+      "id": "CAL-08",
+      "kind": "unsigned_integer",
+      "params": {},
+      "table": "calendar_event_links"
+    },
+    {
+      "columns": [
+        "attempts"
+      ],
+      "description": "Retry counter cannot be negative.",
+      "evidence": "backend/database/migrations/2026_12_19_140100_create_calendar_event_links_table.php",
+      "fixtures": {
+        "invalid": [
+          [
+            -1
+          ],
+          [
+            null
+          ]
+        ],
+        "valid": [
+          [
+            0
+          ],
+          [
+            3
+          ]
+        ]
+      },
+      "id": "CAL-09",
+      "kind": "minimum",
+      "params": {
+        "minimum": 0,
+        "nullable": false
+      },
+      "table": "calendar_event_links"
+    },
+    {
+      "columns": [
+        "provider"
+      ],
+      "description": "Registered provider codes are Google and Microsoft.",
+      "evidence": "backend/app/Services/CalendarSyncService.php",
+      "fixtures": {
+        "invalid": [
+          [
+            "other"
+          ],
+          [
+            null
+          ]
+        ],
+        "valid": [
+          [
+            "google"
+          ],
+          [
+            "microsoft"
+          ]
+        ]
+      },
+      "id": "CAL-10",
+      "kind": "allowed_values",
+      "params": {
+        "nullable": false,
+        "values": [
+          "google",
+          "microsoft"
+        ]
+      },
+      "table": "calendar_connections"
+    },
+    {
+      "columns": [
+        "job_id",
+        "version"
+      ],
+      "description": "Exact full-column uniqueness; nullable keys retain database NULL semantics.",
+      "evidence": "backend/database/migrations/2026_11_08_000100_create_payment_agreement_tables.php",
+      "fixtures": null,
+      "id": "PAY-01",
+      "kind": "unique",
+      "params": {},
+      "table": "payment_agreements"
+    },
+    {
+      "columns": [
+        "amount_cents",
+        "platform_fee_cents",
+        "version",
+        "platform_fee_basis_points"
+      ],
+      "description": "Unsigned integer storage for counts, revisions or minor-unit amounts.",
+      "evidence": "backend/database/migrations/2026_11_08_000100_create_payment_agreement_tables.php",
+      "fixtures": null,
+      "id": "PAY-02",
+      "kind": "unsigned_integer",
+      "params": {},
+      "table": "payment_agreements"
+    },
+    {
+      "columns": [
+        "payment_id"
+      ],
+      "description": "Exact full-column uniqueness; nullable keys retain database NULL semantics.",
+      "evidence": "backend/database/migrations/2026_11_08_000100_create_payment_agreement_tables.php",
+      "fixtures": null,
+      "id": "PAY-03",
+      "kind": "unique",
+      "params": {},
+      "table": "payment_installments"
+    },
+    {
+      "columns": [
+        "payable_key"
+      ],
+      "description": "Exact full-column uniqueness; nullable keys retain database NULL semantics.",
+      "evidence": "backend/database/migrations/2026_11_08_000100_create_payment_agreement_tables.php",
+      "fixtures": null,
+      "id": "PAY-04",
+      "kind": "unique",
+      "params": {},
+      "table": "payment_installments"
+    },
+    {
+      "columns": [
+        "transfer_group"
+      ],
+      "description": "Exact full-column uniqueness; nullable keys retain database NULL semantics.",
+      "evidence": "backend/database/migrations/2026_11_08_000100_create_payment_agreement_tables.php",
+      "fixtures": null,
+      "id": "PAY-05",
+      "kind": "unique",
+      "params": {},
+      "table": "payment_installments"
+    },
+    {
+      "columns": [
+        "payment_agreement_id",
+        "sequence"
+      ],
+      "description": "Exact full-column uniqueness; nullable keys retain database NULL semantics.",
+      "evidence": "backend/database/migrations/2026_11_08_000100_create_payment_agreement_tables.php",
+      "fixtures": null,
+      "id": "PAY-06",
+      "kind": "unique",
+      "params": {},
+      "table": "payment_installments"
+    },
+    {
+      "columns": [
+        "payment_agreement_id",
+        "milestone_key"
+      ],
+      "description": "Exact full-column uniqueness; nullable keys retain database NULL semantics.",
+      "evidence": "backend/database/migrations/2026_11_08_000100_create_payment_agreement_tables.php",
+      "fixtures": null,
+      "id": "PAY-07",
+      "kind": "unique",
+      "params": {},
+      "table": "payment_installments"
+    },
+    {
+      "columns": [
+        "payment_agreement_id"
+      ],
+      "description": "Declared referential integrity and deletion policy.",
+      "evidence": "backend/database/migrations/2026_11_08_000100_create_payment_agreement_tables.php",
+      "fixtures": null,
+      "id": "PAY-08",
+      "kind": "foreign_key",
+      "params": {
+        "delete_rule": "RESTRICT",
+        "target_columns": [
+          "id"
+        ],
+        "target_table": "payment_agreements"
+      },
+      "table": "payment_installments"
+    },
+    {
+      "columns": [
+        "payment_id"
+      ],
+      "description": "Declared referential integrity and deletion policy.",
+      "evidence": "backend/database/migrations/2026_11_08_000100_create_payment_agreement_tables.php",
+      "fixtures": null,
+      "id": "PAY-09",
+      "kind": "foreign_key",
+      "params": {
+        "delete_rule": "RESTRICT",
+        "target_columns": [
+          "id"
+        ],
+        "target_table": "payments"
+      },
+      "table": "payment_installments"
+    },
+    {
+      "columns": [
+        "amount_cents",
+        "platform_fee_cents",
+        "sequence"
+      ],
+      "description": "Unsigned integer storage for counts, revisions or minor-unit amounts.",
+      "evidence": "backend/database/migrations/2026_11_08_000100_create_payment_agreement_tables.php",
+      "fixtures": null,
+      "id": "PAY-10",
+      "kind": "unsigned_integer",
+      "params": {},
+      "table": "payment_installments"
+    },
+    {
+      "columns": [
+        "decision_key"
+      ],
+      "description": "Exact full-column uniqueness; nullable keys retain database NULL semantics.",
+      "evidence": "backend/database/migrations/2026_11_08_000100_create_payment_agreement_tables.php",
+      "fixtures": null,
+      "id": "PAY-11",
+      "kind": "unique",
+      "params": {},
+      "table": "payment_agreement_consents"
+    },
+    {
+      "columns": [
+        "amount_cents"
+      ],
+      "description": "Current agreement creation uses a minimum USD 0.50 approved amount and a single upfront installment.",
+      "evidence": "backend/app/Services/PaymentAgreementService.php",
+      "fixtures": {
+        "invalid": [
+          [
+            49
+          ],
+          [
+            0
+          ],
+          [
+            null
+          ]
+        ],
+        "valid": [
+          [
+            50
+          ],
+          [
+            500
+          ]
+        ]
+      },
+      "id": "PAY-12",
+      "kind": "minimum",
+      "params": {
+        "minimum": 50,
+        "nullable": false
+      },
+      "table": "payment_agreements"
+    },
+    {
+      "columns": [
+        "currency"
+      ],
+      "description": "Current agreement writer uses USD (lowercase).",
+      "evidence": "backend/app/Services/PaymentAgreementService.php",
+      "fixtures": {
+        "invalid": [
+          [
+            "eur"
+          ],
+          [
+            null
+          ]
+        ],
+        "valid": [
+          [
+            "usd"
+          ]
+        ]
+      },
+      "id": "PAY-13",
+      "kind": "allowed_values",
+      "params": {
+        "nullable": false,
+        "values": [
+          "usd"
+        ]
+      },
+      "table": "payment_agreements"
+    },
+    {
+      "columns": [
+        "platform_fee_cents",
+        "amount_cents"
+      ],
+      "description": "Fee in integer cents must not exceed gross amount.",
+      "evidence": "backend/app/Services/PaymentAgreementService.php",
+      "fixtures": {
+        "invalid": [
+          [
+            51,
+            50
+          ],
+          [
+            null,
+            50
+          ],
+          [
+            5,
+            null
+          ]
+        ],
+        "valid": [
+          [
+            0,
+            50
+          ],
+          [
+            50,
+            50
+          ],
+          [
+            5,
+            50
+          ]
+        ]
+      },
+      "id": "PAY-14",
+      "kind": "lte",
+      "params": {
+        "nullable": false
+      },
+      "table": "payment_agreements"
+    },
+    {
+      "columns": [
+        "amount_cents"
+      ],
+      "description": "Current agreement creation uses a minimum USD 0.50 approved amount and a single upfront installment.",
+      "evidence": "backend/app/Services/PaymentAgreementService.php",
+      "fixtures": {
+        "invalid": [
+          [
+            49
+          ],
+          [
+            0
+          ],
+          [
+            null
+          ]
+        ],
+        "valid": [
+          [
+            50
+          ],
+          [
+            500
+          ]
+        ]
+      },
+      "id": "PAY-15",
+      "kind": "minimum",
+      "params": {
+        "minimum": 50,
+        "nullable": false
+      },
+      "table": "payment_installments"
+    },
+    {
+      "columns": [
+        "currency"
+      ],
+      "description": "Current agreement writer uses USD (lowercase).",
+      "evidence": "backend/app/Services/PaymentAgreementService.php",
+      "fixtures": {
+        "invalid": [
+          [
+            "eur"
+          ],
+          [
+            null
+          ]
+        ],
+        "valid": [
+          [
+            "usd"
+          ]
+        ]
+      },
+      "id": "PAY-16",
+      "kind": "allowed_values",
+      "params": {
+        "nullable": false,
+        "values": [
+          "usd"
+        ]
+      },
+      "table": "payment_installments"
+    },
+    {
+      "columns": [
+        "platform_fee_cents",
+        "amount_cents"
+      ],
+      "description": "Fee in integer cents must not exceed gross amount.",
+      "evidence": "backend/app/Services/PaymentAgreementService.php",
+      "fixtures": {
+        "invalid": [
+          [
+            51,
+            50
+          ],
+          [
+            null,
+            50
+          ],
+          [
+            5,
+            null
+          ]
+        ],
+        "valid": [
+          [
+            0,
+            50
+          ],
+          [
+            50,
+            50
+          ],
+          [
+            5,
+            50
+          ]
+        ]
+      },
+      "id": "PAY-17",
+      "kind": "lte",
+      "params": {
+        "nullable": false
+      },
+      "table": "payment_installments"
+    },
+    {
+      "columns": [
+        "stripe_event_id"
+      ],
+      "description": "Exact full-column uniqueness; nullable keys retain database NULL semantics.",
+      "evidence": "backend/database/migrations/2026_11_08_000000_create_payment_journal_tables.php",
+      "fixtures": null,
+      "id": "STR-01",
+      "kind": "unique",
+      "params": {},
+      "table": "stripe_event_receipts"
+    },
+    {
+      "columns": [
+        "stripe_event_receipt_id"
+      ],
+      "description": "Exact full-column uniqueness; nullable keys retain database NULL semantics.",
+      "evidence": "backend/database/migrations/2026_11_08_000000_create_payment_journal_tables.php",
+      "fixtures": null,
+      "id": "STR-02",
+      "kind": "unique",
+      "params": {},
+      "table": "stripe_event_processing"
+    },
+    {
+      "columns": [
+        "stripe_event_receipt_id"
+      ],
+      "description": "Declared referential integrity and deletion policy.",
+      "evidence": "backend/database/migrations/2026_11_08_000000_create_payment_journal_tables.php",
+      "fixtures": null,
+      "id": "STR-03",
+      "kind": "foreign_key",
+      "params": {
+        "delete_rule": "RESTRICT",
+        "target_columns": [
+          "id"
+        ],
+        "target_table": "stripe_event_receipts"
+      },
+      "table": "stripe_event_processing"
+    },
+    {
+      "columns": [
+        "attempts"
+      ],
+      "description": "Unsigned integer storage for counts, revisions or minor-unit amounts.",
+      "evidence": "backend/database/migrations/2026_11_08_000000_create_payment_journal_tables.php",
+      "fixtures": null,
+      "id": "STR-04",
+      "kind": "unsigned_integer",
+      "params": {},
+      "table": "stripe_event_processing"
+    },
+    {
+      "columns": [
+        "entry_key"
+      ],
+      "description": "Exact full-column uniqueness; nullable keys retain database NULL semantics.",
+      "evidence": "backend/database/migrations/2026_11_08_000000_create_payment_journal_tables.php",
+      "fixtures": null,
+      "id": "STR-05",
+      "kind": "unique",
+      "params": {},
+      "table": "payment_journal_entries"
+    },
+    {
+      "columns": [
+        "amount_cents"
+      ],
+      "description": "Unsigned integer storage for counts, revisions or minor-unit amounts.",
+      "evidence": "backend/database/migrations/2026_11_08_000000_create_payment_journal_tables.php",
+      "fixtures": null,
+      "id": "STR-06",
+      "kind": "unsigned_integer",
+      "params": {},
+      "table": "payment_journal_entries"
+    },
+    {
+      "columns": [
+        "payment_id"
+      ],
+      "description": "Declared referential integrity and deletion policy.",
+      "evidence": "backend/database/migrations/2026_11_08_000000_create_payment_journal_tables.php",
+      "fixtures": null,
+      "id": "STR-07",
+      "kind": "foreign_key",
+      "params": {
+        "delete_rule": "RESTRICT",
+        "target_columns": [
+          "id"
+        ],
+        "target_table": "payments"
+      },
+      "table": "payment_journal_entries"
+    },
+    {
+      "columns": [
+        "operation_key"
+      ],
+      "description": "Exact full-column uniqueness; nullable keys retain database NULL semantics.",
+      "evidence": "backend/database/migrations/2026_11_08_000200_create_stripe_operation_tables.php",
+      "fixtures": null,
+      "id": "STR-08",
+      "kind": "unique",
+      "params": {},
+      "table": "stripe_operation_requests"
+    },
+    {
+      "columns": [
+        "idempotency_key"
+      ],
+      "description": "Exact full-column uniqueness; nullable keys retain database NULL semantics.",
+      "evidence": "backend/database/migrations/2026_11_08_000200_create_stripe_operation_tables.php",
+      "fixtures": null,
+      "id": "STR-09",
+      "kind": "unique",
+      "params": {},
+      "table": "stripe_operation_requests"
+    },
+    {
+      "columns": [
+        "operation_request_id"
+      ],
+      "description": "Exact full-column uniqueness; nullable keys retain database NULL semantics.",
+      "evidence": "backend/database/migrations/2026_11_08_000200_create_stripe_operation_tables.php",
+      "fixtures": null,
+      "id": "STR-10",
+      "kind": "unique",
+      "params": {},
+      "table": "stripe_operation_processing"
+    },
+    {
+      "columns": [
+        "operation_request_id"
+      ],
+      "description": "Declared referential integrity and deletion policy.",
+      "evidence": "backend/database/migrations/2026_11_08_000200_create_stripe_operation_tables.php",
+      "fixtures": null,
+      "id": "STR-11",
+      "kind": "foreign_key",
+      "params": {
+        "delete_rule": "RESTRICT",
+        "target_columns": [
+          "id"
+        ],
+        "target_table": "stripe_operation_requests"
+      },
+      "table": "stripe_operation_processing"
+    },
+    {
+      "columns": [
+        "attempts"
+      ],
+      "description": "Unsigned integer storage for counts, revisions or minor-unit amounts.",
+      "evidence": "backend/database/migrations/2026_11_08_000200_create_stripe_operation_tables.php",
+      "fixtures": null,
+      "id": "STR-12",
+      "kind": "unsigned_integer",
+      "params": {},
+      "table": "stripe_operation_processing"
+    },
+    {
+      "columns": [
+        "attempts"
+      ],
+      "description": "Processing attempt counter cannot be negative.",
+      "evidence": "backend/database/migrations/2026_11_08_000000_create_payment_journal_tables.php",
+      "fixtures": {
+        "invalid": [
+          [
+            -1
+          ],
+          [
+            null
+          ]
+        ],
+        "valid": [
+          [
+            0
+          ],
+          [
+            3
+          ]
+        ]
+      },
+      "id": "STR-13",
+      "kind": "minimum",
+      "params": {
+        "minimum": 0,
+        "nullable": false
+      },
+      "table": "stripe_event_processing"
+    },
+    {
+      "columns": [
+        "attempts"
+      ],
+      "description": "Processing attempt counter cannot be negative.",
+      "evidence": "backend/database/migrations/2026_11_08_000200_create_stripe_operation_tables.php",
+      "fixtures": {
+        "invalid": [
+          [
+            -1
+          ],
+          [
+            null
+          ]
+        ],
+        "valid": [
+          [
+            0
+          ],
+          [
+            3
+          ]
+        ]
+      },
+      "id": "STR-14",
+      "kind": "minimum",
+      "params": {
+        "minimum": 0,
+        "nullable": false
+      },
+      "table": "stripe_operation_processing"
+    }
+  ]
+}

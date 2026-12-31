@@ -70,3 +70,7 @@ reconciliation procedures and private export commands. The CI tooling test
 validates dictionary references, classification floors, pinned evidence and
 selected Partner v2 OpenAPI property coverage. A separate staging metadata
 cross-check is required to confirm the mapped physical columns exist.
+
+## M6.3.3 executable quality controls
+
+See [quality register](quality/README.md) for offline schema audit, synthetic logical rules, CI checks and private reports. No customer records or provider calls are included.
