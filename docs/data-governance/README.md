@@ -61,3 +61,12 @@ Redirect stdout to a private file. No database migration, service reload, applic
 - Owners are proposed roles, not appointed employees. Document approval, data retention schedules and exception decisions in a later governance review.
 
 A column definition generated from the source alone is a candidate, not verified; absent historical fields are ignored by the join. A new physical column with no annotation remains Unclassified and must be treated as Restricted pending review.
+
+## M6.3.2 integration contracts and field lineage
+
+See the [integration register](integrations/README.md) for the source-reviewed,
+versioned source-to-target mappings, systems of record, quality rules,
+reconciliation procedures and private export commands. The CI tooling test
+validates dictionary references, classification floors, pinned evidence and
+selected Partner v2 OpenAPI property coverage. A separate staging metadata
+cross-check is required to confirm the mapped physical columns exist.
