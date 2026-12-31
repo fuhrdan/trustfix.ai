@@ -1,0 +1,426 @@
+{
+  "format": "trustfix-migration-source-v1",
+  "migrations": [
+    {
+      "declared_tables": [
+        "skills"
+      ],
+      "file": "2026_01_21_195606_create_skills_table.php",
+      "sha256": "9d94398e7aa010d092bfaf0a6e779f286d781df4b3c72b859372bade17260e34"
+    },
+    {
+      "declared_tables": [
+        "handyman_skills"
+      ],
+      "file": "2026_01_21_195825_create_handyman_skills_table.php",
+      "sha256": "cf762d8e2425a336d59ccd478f1f175181b8b0ea8b8923495185085e5a8ea6ee"
+    },
+    {
+      "declared_tables": [
+        "jobs"
+      ],
+      "file": "2026_01_21_200052_create_jobs_table.php",
+      "sha256": "2625c16f9c66be6c90512546d6c4debfc5e47499f3e7cff02df323858e0ee3c7"
+    },
+    {
+      "declared_tables": [
+        "change_orders"
+      ],
+      "file": "2026_01_21_200630_create_change_orders_table.php",
+      "sha256": "9858cb8b8a1967bbdb9038c6b9c4440a32f694a2261cd6fcfd9652849a22c561"
+    },
+    {
+      "declared_tables": [
+        "documents"
+      ],
+      "file": "2026_01_21_200921_create_documents_table.php",
+      "sha256": "a770825bd92f53b61e1d8c282527f6095efa40882e5add17f295a850919d7a40"
+    },
+    {
+      "declared_tables": [
+        "sessions"
+      ],
+      "file": "2026_01_21_202536_create_sessions_table.php",
+      "sha256": "5af42aac71de5e47ea6e00f6e21fcc7a742b5ba8159e3873ebda464ecc5f6db4"
+    },
+    {
+      "declared_tables": [
+        "users"
+      ],
+      "file": "2026_01_21_203747_create_users_table.php",
+      "sha256": "99f379e2d7c19ab35d4865b911d45f34a038e84af4a33ee46aa511e074b279e6"
+    },
+    {
+      "declared_tables": [
+        "contractor_profiles"
+      ],
+      "file": "2026_01_21_204500_create_contractor_profiles_table.php",
+      "sha256": "587512b8acfe2e46dc38b7ec482d933050f781d321e7267633f6c5cf0e7f4dac"
+    },
+    {
+      "declared_tables": [
+        "profile_claims"
+      ],
+      "file": "2026_01_21_205000_create_profile_claims_table.php",
+      "sha256": "c183f4d5fb030cd10c62c4d002dcbd895b1e956afc027699e30638200cd9d8c2"
+    },
+    {
+      "declared_tables": [
+        "badges"
+      ],
+      "file": "2026_01_21_205500_create_badges_table.php",
+      "sha256": "e93f7fc10d5fc53ecc166997db78f7e7ad7bd7a4447e39d7393316c692c68e05"
+    },
+    {
+      "declared_tables": [
+        "contractor_badges"
+      ],
+      "file": "2026_01_21_205600_create_contractor_badges_table.php",
+      "sha256": "e6c046dba0ebaaff39164fd49f4996fd00c954e24d8e1dbbf1c09b71582e0399"
+    },
+    {
+      "declared_tables": [
+        "reviews"
+      ],
+      "file": "2026_01_21_210000_create_reviews_table.php",
+      "sha256": "0e86463e5d86b9508fb493b94588ceaf8eedac96464dfff6751d9500371ad7f8"
+    },
+    {
+      "declared_tables": [
+        "reports"
+      ],
+      "file": "2026_01_21_210500_create_reports_table.php",
+      "sha256": "a843e0f0ce259e1db0261485515b0d0becf9aa18b7d759689d5743f8a64035d7"
+    },
+    {
+      "declared_tables": [
+        "disputes"
+      ],
+      "file": "2026_01_21_210600_create_disputes_table.php",
+      "sha256": "fde7c03eee3ef585b4fe2e48ba2ea2b704813f5f6c437cb92aadfbd6e06efbc1"
+    },
+    {
+      "declared_tables": [
+        "users"
+      ],
+      "file": "2026_05_15_000000_add_lat_lng_to_users_table.php",
+      "sha256": "b11acf0240ccb640e54ccec1dfac5e54c6ee26eee57b32a3b15d372f3a668d87"
+    },
+    {
+      "declared_tables": [
+        "cache",
+        "cache_locks"
+      ],
+      "file": "2026_05_20_150510_create_cache_table.php",
+      "sha256": "5af992e76fbc891c0c40606421e57b392bc6f10e5f81cc5ebdd4f906c184eedd"
+    },
+    {
+      "declared_tables": [
+        "password_reset_tokens"
+      ],
+      "file": "2026_05_22_142400_create_password_reset_tokens_table.php",
+      "sha256": "dca550bb71abdc837debddc9baa9e14f85dd121cd78dc811cdae07a54656252a"
+    },
+    {
+      "declared_tables": [
+        "users"
+      ],
+      "file": "2026_05_22_144826_add_remember_token_to_users_table.php",
+      "sha256": "61603b5f8d91f49135ed50d466ea9f668216cca63fabfb30811c7a77459f50f2"
+    },
+    {
+      "declared_tables": [
+        "users"
+      ],
+      "file": "2026_05_25_135811_add_remember_token_to_users_table.php",
+      "sha256": "56292fc97811601b84fe172ac80797524dd82dc6023ac95b682c885e8b5c1c43"
+    },
+    {
+      "declared_tables": [
+        "jobs"
+      ],
+      "file": "2026_05_26_181721_add_fields_to_jobs_table.php",
+      "sha256": "6959c1daf2cde427eef3a85e0d3edf6d2ad987f20d8949d217862f5c637d1323"
+    },
+    {
+      "declared_tables": [
+        "job_images"
+      ],
+      "file": "2026_05_26_181904_create_job_images_table.php",
+      "sha256": "cd2dbee5ca98adffdd10a82617c8d7623b2f83a7a86a13243af0172023740753"
+    },
+    {
+      "declared_tables": [
+        "properties"
+      ],
+      "file": "2026_06_03_150747_create_properties_table.php",
+      "sha256": "8faef77922d59f798e6586a2e35766d6898646e91ca73c0e70dbbc5b2eabb73a"
+    },
+    {
+      "declared_tables": [
+        "property_users"
+      ],
+      "file": "2026_06_03_150805_create_property_users_table.php",
+      "sha256": "1bf10b55a3e8ff0f3f5b91e776fc2f35d255fa3b32f40e63d573352808891f51"
+    },
+    {
+      "declared_tables": [
+        "properties"
+      ],
+      "file": "2026_06_22_133619_add_address2_and_apartment_to_properties_table.php",
+      "sha256": "db5399119446e0babab441310a865bd06dc0730f9f3b8c55b7304e13218804ef"
+    },
+    {
+      "declared_tables": [
+        "property_images"
+      ],
+      "file": "2026_06_23_145211_create_property_images_table.php",
+      "sha256": "a1a5efcda09319af9094f811e0e4a7cf687e16b4cbf0b6bd4e95a0401b1c668c"
+    },
+    {
+      "declared_tables": [
+        "contractor_profiles"
+      ],
+      "file": "2026_06_24_000000_add_business_fields_to_contractor_profiles_table.php",
+      "sha256": "08add726dc1d84f92ea17d5b289efd9870235b1ac4152e755fbbc23b0d7ab1f0"
+    },
+    {
+      "declared_tables": [
+        "contractor_employees"
+      ],
+      "file": "2026_06_24_000100_create_contractor_employees_table.php",
+      "sha256": "75949724d1e3c0aa39389d4181ea6c44b7975e638e37f1871e96c3ad69fb0ec7"
+    },
+    {
+      "declared_tables": [
+        "users"
+      ],
+      "file": "2026_06_24_000200_add_username_to_users_table.php",
+      "sha256": "eb10fd6334dee439e198b6ad9d90f0c0c1fd242639d96ba3773c851475a59f24"
+    },
+    {
+      "declared_tables": [
+        "jobs"
+      ],
+      "file": "2026_06_29_000000_add_property_id_to_jobs_table.php",
+      "sha256": "b41bf6dd5f2f34d4e51968551983e07dab4863f884dda1eb2bf16c423c95ba53"
+    },
+    {
+      "declared_tables": [
+        "jobs"
+      ],
+      "file": "2026_06_29_193258_fix_jobs_property_id_column.php",
+      "sha256": "0f2e3272a5ed511250cdeb3570178e971983129d4fa06fa44cb0b810d8546d96"
+    },
+    {
+      "declared_tables": [
+        "contractor_profiles"
+      ],
+      "file": "2026_06_29_195329_create_contractor_profiles_table.php",
+      "sha256": "e679b6521f63a99968706fe944f4d8cbf28a5e4cb927236abb16d54489ec6ede"
+    },
+    {
+      "declared_tables": [
+        "contractor_documents"
+      ],
+      "file": "2026_06_29_195805_create_contractor_documents_table.php",
+      "sha256": "3b135b40a7a69b5aa92d7d2fcecf897b2d5f31ba7e5acaaaf4def355dc5c267b"
+    },
+    {
+      "declared_tables": [
+        "job_messages"
+      ],
+      "file": "2026_06_30_000400_create_job_messages_table.php",
+      "sha256": "1d3a06d7e09b712e0e58dd1a2fba8fcf118c3585d0880ac9859037d9ba1242ef"
+    },
+    {
+      "declared_tables": [
+        "job_activities"
+      ],
+      "file": "2026_06_30_000500_create_job_activities_table.php",
+      "sha256": "e7e77095271146998f58c709307042c7e272c791ae9e6e634c6adf7076ec1235"
+    },
+    {
+      "declared_tables": [
+        "users"
+      ],
+      "file": "2026_07_02_000000_add_last_login_at_to_users_table.php",
+      "sha256": "f38d74e5ce954bd31571cef7c353cb4038a6996c4ba35984d6007f979a95f317"
+    },
+    {
+      "declared_tables": [
+        "contractor_profiles"
+      ],
+      "file": "2026_07_25_000000_add_stripe_connect_to_contractor_profiles_table.php",
+      "sha256": "db44dbecc0bbd42ce80bf0f90b969c648f6a79226e1e659317207a6009546ce4"
+    },
+    {
+      "declared_tables": [
+        "payments"
+      ],
+      "file": "2026_07_25_000100_create_payments_table.php",
+      "sha256": "8a34aecf07972a4523ffca895a32b685183e271f417643b9d636a9273d37367b"
+    },
+    {
+      "declared_tables": [
+        "cache",
+        "cache_locks",
+        "sessions"
+      ],
+      "file": "2026_08_01_000000_repair_cache_and_sessions_tables.php",
+      "sha256": "ce22512b7692f71d3a16f25b29b69acd97a7c80ebd3ae94ce691dd6895e04013"
+    },
+    {
+      "declared_tables": [
+        "estimate_pricing_profiles",
+        "job_estimate_revisions",
+        "job_estimates",
+        "material_prices"
+      ],
+      "file": "2026_08_02_000000_create_estimating_tables.php",
+      "sha256": "202c57fe31294b4fc982471a595b2127f673b02c6fd9edb9fe15db829cb7ec59"
+    },
+    {
+      "declared_tables": [
+        "queue_failed_jobs",
+        "queue_job_batches",
+        "queue_jobs",
+        "users"
+      ],
+      "file": "2026_08_04_000000_add_email_verification_and_queue_tables.php",
+      "sha256": "95c665292138a6b19f11b8ae561de6dfb5979f811ba88196c7fcdaa916630203"
+    },
+    {
+      "declared_tables": [
+        "admin_audit_logs",
+        "operation_runs",
+        "support_cases",
+        "uptime_checks"
+      ],
+      "file": "2026_08_12_000000_create_operations_tables.php",
+      "sha256": "d62ed29333ea13aa3b0d41002c91cf6a8f567a4369f8c0d99e4176b09c037ba4"
+    },
+    {
+      "declared_tables": [
+        "login_attempts"
+      ],
+      "file": "2026_08_23_120000_create_login_attempts_table.php",
+      "sha256": "b456923f6bee982cbec4ce3fdb0c420490edfc5c54e26c15da7f4ef14e7b7f06"
+    },
+    {
+      "declared_tables": [
+        "blocked_ips"
+      ],
+      "file": "2026_08_23_120100_create_blocked_ips_table.php",
+      "sha256": "e8387fb6cd371062706838b6a99f16212e66faaa7890ccf7ef7d2f76070917a1"
+    },
+    {
+      "declared_tables": [
+        "oidc_identities"
+      ],
+      "file": "2026_11_03_000000_create_oidc_identities_table.php",
+      "sha256": "97562a9840a4b1d8d24d1f60a0d07874bcb64caaade866f749c1e962d99aea8c"
+    },
+    {
+      "declared_tables": [
+        "oidc_flow_tokens"
+      ],
+      "file": "2026_11_03_000100_create_oidc_flow_tokens_table.php",
+      "sha256": "aa02b293aaefb3e4f5b8a4cba43ecf816250d84b60b8023f2dc71f5e86dd7bdd"
+    },
+    {
+      "declared_tables": [
+        "partner_api_clients"
+      ],
+      "file": "2026_11_03_000200_create_partner_api_clients_table.php",
+      "sha256": "7fec08af2e54b5c1a0d9735ea609783bb331e8b54016a635f1501a1f0d83dc7d"
+    },
+    {
+      "declared_tables": [
+        "partner_member_accounts"
+      ],
+      "file": "2026_11_03_000300_create_partner_member_accounts_table.php",
+      "sha256": "5e0f202ecb1a7f9f5d0452e86c22d21a86006b6d79648a13f5440033556a63df"
+    },
+    {
+      "declared_tables": [
+        "partner_service_requests"
+      ],
+      "file": "2026_11_03_000400_create_partner_service_requests_table.php",
+      "sha256": "d3ec04ef710dc3cf46d56b9e407d7d8bc79aa0fba2b5cce3012c7decb99da2c2"
+    },
+    {
+      "declared_tables": [
+        "contractor_invitations"
+      ],
+      "file": "2026_11_03_000500_create_contractor_invitations_table.php",
+      "sha256": "3ef60c47ab72546c6a0078d19edb20b28bcba12ed3d0b98df97255be1a1ad7c5"
+    },
+    {
+      "declared_tables": [],
+      "file": "2026_11_06_000600_repair_legacy_relational_schema.php",
+      "sha256": "3918ee97565da0adb98abf3c1d455e260ff31cfc6ce92d5bed1f90bb3275068c"
+    },
+    {
+      "declared_tables": [
+        "payment_journal_entries",
+        "stripe_event_processing",
+        "stripe_event_receipts"
+      ],
+      "file": "2026_11_08_000000_create_payment_journal_tables.php",
+      "sha256": "8c89b62381ad96efef929325faf83d6d027a6a197c1d9fdfab6a9a89f678a941"
+    },
+    {
+      "declared_tables": [
+        "payment_agreement_consents",
+        "payment_agreements",
+        "payment_installments"
+      ],
+      "file": "2026_11_08_000100_create_payment_agreement_tables.php",
+      "sha256": "0d5fdd2b3f7f6ab85bbf41981a194bf66bc5060e44533052d5801ea4db5c7f43"
+    },
+    {
+      "declared_tables": [
+        "stripe_operation_processing",
+        "stripe_operation_requests"
+      ],
+      "file": "2026_11_08_000200_create_stripe_operation_tables.php",
+      "sha256": "4f02f875071638dcdfff3b4f1eb833e9b402ef20a54a1886e6a0cfd9da58f96f"
+    },
+    {
+      "declared_tables": [
+        "user_roles"
+      ],
+      "file": "2026_11_12_000000_create_user_roles_table.php",
+      "sha256": "199f45731f074b98265f02801ea23820a6139b8e57e1fe32190b9b8da56735a6"
+    },
+    {
+      "declared_tables": [
+        "job_appointments"
+      ],
+      "file": "2026_12_19_120000_create_job_appointments_table.php",
+      "sha256": "45395f327f9e4d9c93ac66ab2038b93cbef91645ae9993443c37b6778e15e8ec"
+    },
+    {
+      "declared_tables": [
+        "partner_v2_operations"
+      ],
+      "file": "2026_12_19_130000_create_partner_v2_operations_table.php",
+      "sha256": "7f0b9ae1bc0927bf4f2ed276ff27ece78049fea7a072da864074eec2c485f611"
+    },
+    {
+      "declared_tables": [
+        "calendar_connections"
+      ],
+      "file": "2026_12_19_140000_create_calendar_connections_table.php",
+      "sha256": "dad2f854ee0509b687be01dfd232f0525a5e1ac6b17ce87b54566b68d67ae1b2"
+    },
+    {
+      "declared_tables": [
+        "calendar_event_links"
+      ],
+      "file": "2026_12_19_140100_create_calendar_event_links_table.php",
+      "sha256": "3de95a94b621b49203cb87b318c2ffec7997d8964ca0227cd2af6c60b3ba5ccd"
+    }
+  ]
+}
