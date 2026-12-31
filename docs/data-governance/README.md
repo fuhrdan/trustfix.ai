@@ -1,4 +1,4 @@
-# TrustFix Data Governance & Data Dictionary — M6.3
+# TrustFix Data Governance & Data Dictionary — M6.3 / M6.3.1
 
 A lightweight, DAMA-DMBOK-inspired metadata inventory and stewardship workflow for TrustFix. This is an initial engineering governance foundation, not a claim of DAMA certification or compliance.
 
@@ -14,6 +14,10 @@ A lightweight, DAMA-DMBOK-inspired metadata inventory and stewardship workflow f
 | mappings/ | Reviewed source-code descriptions of application integration flow | Design documentation, not evidence of live operation |
 
 Review the [business glossary](BUSINESS_GLOSSARY.md), [classification](DATA_CLASSIFICATION.md), [quality rules](DATA_QUALITY.md), and [lineage](DATA_LINEAGE.md). Partner, Stripe and calendar mappings have their own pages.
+
+## M6.3.1 field refinement
+
+See [field definition refinement](FIELD_REVIEW.md) for the engineering-reviewed candidate fields, staging validation procedure, and the distinction between proposed annotation coverage and formal stewardship approval.
 
 ## Metadata ETL
 
