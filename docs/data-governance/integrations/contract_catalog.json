@@ -1,0 +1,2648 @@
+{
+  "format": "trustfix-integration-contracts-v1",
+  "baseline": "e9473e5d3d2f25690f8fdde8ff39e0afbb670841",
+  "flows": [
+    {
+      "id": "partner-create",
+      "system": "Partner API v2",
+      "direction": "inbound",
+      "version": "1",
+      "authority": "Partner supplies request; TrustFix owns job and request receipt.",
+      "description": "Create a job through an authorized partner member mapping.",
+      "identity": "Partner client + external_request_id; normalized request fingerprint.",
+      "validation": "JSON only; exact allowed fields; ID pattern and limits; active mapped customer/company.",
+      "failure": "401/403/422 for credential/scope/input; 409 for conflicting replay.",
+      "reconciliation": "Return original request for matching fingerprint (200); new creation 201; transaction prevents partial jobs.",
+      "boundary": "Address and repair description are confidential; partner cannot pass customer ID or job status.",
+      "evidence": [
+        "backend/app/Http/Controllers/PartnerV2Controller.php",
+        "docs/api/partner-v2.openapi.json"
+      ],
+      "schemas": [
+        {
+          "schema": "CreateRequest",
+          "side": "source",
+          "prefix": "api:partner.create."
+        }
+      ],
+      "mappings": [
+        {
+          "source": [
+            "api:partner.create.external_request_id"
+          ],
+          "target": "db:partner_service_requests.external_request_id",
+          "transform": "Preserve external ID",
+          "validation": "ASCII identifier 1–128; tenant-scoped uniqueness.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "api:partner.create.external_request_id"
+          ],
+          "target": "db:partner_v2_operations.external_operation_id",
+          "transform": "Copy into create receipt",
+          "validation": "Receipt belongs to request.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "api:partner.create.description"
+          ],
+          "target": "db:jobs.initial_description",
+          "transform": "Trim",
+          "validation": "Nonempty; maximum 5000 characters.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "api:partner.create.address"
+          ],
+          "target": "db:jobs.address",
+          "transform": "Trim",
+          "validation": "Nonempty; maximum 500 characters.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "api:partner.create.service_code"
+          ],
+          "target": "db:jobs.skills",
+          "transform": "Wrap service code in JSON array",
+          "validation": "Code must be allowlisted.",
+          "requirement": "required",
+          "classification": "Confidential"
+        },
+        {
+          "source": [
+            "api:partner.create.member_id",
+            "db:partner_member_accounts.external_member_id",
+            "db:partner_member_accounts.user_id"
+          ],
+          "target": "db:jobs.customer_id",
+          "transform": "Resolve active member under authenticated client",
+          "validation": "Verify active account and customer/company role.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "api:partner.create.member_id",
+            "db:partner_member_accounts.id"
+          ],
+          "target": "db:partner_service_requests.partner_member_account_id",
+          "transform": "Resolve member row",
+          "validation": "Tenant-scoped active member; exact external ID.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "runtime:partner.authenticated_client_id"
+          ],
+          "target": "db:partner_service_requests.partner_api_client_id",
+          "transform": "Bind authenticated tenant",
+          "validation": "Write scope and enabled client.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:jobs.id"
+          ],
+          "target": "db:partner_service_requests.job_id",
+          "transform": "Bind created job",
+          "validation": "Same transaction.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "constant:posted"
+          ],
+          "target": "db:jobs.status",
+          "transform": "Set server-owned value",
+          "validation": "Caller cannot choose value.",
+          "requirement": "derived",
+          "classification": "Confidential"
+        },
+        {
+          "source": [
+            "constant:zero"
+          ],
+          "target": "db:jobs.lat",
+          "transform": "Set server-owned value",
+          "validation": "Zero coordinates are placeholders, not verified geolocation.",
+          "requirement": "derived",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "constant:zero"
+          ],
+          "target": "db:jobs.lng",
+          "transform": "Set server-owned value",
+          "validation": "Zero coordinates are placeholders, not verified geolocation.",
+          "requirement": "derived",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "constant:create"
+          ],
+          "target": "db:partner_v2_operations.operation",
+          "transform": "Set server-owned value",
+          "validation": "Caller cannot choose value.",
+          "requirement": "derived",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:partner_service_requests.id"
+          ],
+          "target": "db:partner_v2_operations.partner_service_request_id",
+          "transform": "Bind receipt to request",
+          "validation": "Transactional.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "api:partner.create.external_request_id",
+            "api:partner.create.member_id",
+            "api:partner.create.service_code",
+            "api:partner.create.description",
+            "api:partner.create.address"
+          ],
+          "target": "db:partner_v2_operations.request_fingerprint",
+          "transform": "SHA-256 of sorted effective JSON",
+          "validation": "Same normalized request must match on replay.",
+          "requirement": "derived",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "runtime:server.now"
+          ],
+          "target": "db:partner_service_requests.last_status_at",
+          "transform": "Set receipt time",
+          "validation": "Server clock.",
+          "requirement": "derived",
+          "classification": "Restricted"
+        }
+      ]
+    },
+    {
+      "id": "partner-request-read",
+      "system": "Partner API v2",
+      "direction": "outbound",
+      "version": "1",
+      "authority": "TrustFix job and partner mapping.",
+      "description": "Allowlisted create/list/show request projection.",
+      "identity": "External request ID scoped to client; internal job ID.",
+      "validation": "Ownership and read/write scope; active member association.",
+      "failure": "404 for inaccessible request; 403 for scope.",
+      "reconciliation": "Re-read canonical job status; do not infer booking from HTTP 201.",
+      "boundary": "No customer phone, address, description or payment details in response.",
+      "evidence": [
+        "backend/app/Http/Controllers/PartnerV2Controller.php",
+        "docs/api/partner-v2.openapi.json"
+      ],
+      "schemas": [
+        {
+          "schema": "Request",
+          "side": "target",
+          "prefix": "api:partner.request."
+        }
+      ],
+      "mappings": [
+        {
+          "source": [
+            "db:partner_service_requests.external_request_id"
+          ],
+          "target": "api:partner.request.external_request_id",
+          "transform": "Copy validated value",
+          "validation": "Validate against owning contract; prevent cross-owner access.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:partner_member_accounts.external_member_id"
+          ],
+          "target": "api:partner.request.member_id",
+          "transform": "Copy validated value",
+          "validation": "Validate against owning contract; prevent cross-owner access.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:partner_service_requests.job_id"
+          ],
+          "target": "api:partner.request.trustfix_job_id",
+          "transform": "Cast to integer",
+          "validation": "Validate against owning contract; prevent cross-owner access.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:jobs.status"
+          ],
+          "target": "api:partner.request.status",
+          "transform": "Copy validated value",
+          "validation": "Validate against owning contract; prevent cross-owner access.",
+          "requirement": "required",
+          "classification": "Confidential"
+        },
+        {
+          "source": [
+            "db:partner_service_requests.created_at"
+          ],
+          "target": "api:partner.request.created_at",
+          "transform": "UTC ISO-8601",
+          "validation": "Validate against owning contract; prevent cross-owner access.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:partner_service_requests.job_id"
+          ],
+          "target": "api:partner.request.job_path",
+          "transform": "Build relative /job_workspace.php?id= job ID",
+          "validation": "Trusted hosted origin; authentication needed.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:partner_service_requests.job_id"
+          ],
+          "target": "api:partner.request.schedule_path",
+          "transform": "Build relative /schedule_job.php?id= job ID",
+          "validation": "Trusted hosted origin; authentication needed.",
+          "requirement": "required",
+          "classification": "Restricted"
+        }
+      ]
+    },
+    {
+      "id": "partner-intent",
+      "system": "Partner API v2",
+      "direction": "inbound",
+      "version": "1",
+      "authority": "Partner asks; TrustFix owns actual appointment lifecycle.",
+      "description": "Record scheduling intent, never directly mutate appointment.",
+      "identity": "Request + external_intent_id; normalized fingerprint; target appointment ID and revision.",
+      "validation": "Action request/reschedule/cancel; exact conditional fields; timezone conversion and interval validation.",
+      "failure": "409 conflict/stale revision/limit; 422 invalid inputs; inaccessible target rejected.",
+      "reconciliation": "Replay same receipt; mismatched fingerprint 409; actual scheduling must happen in hosted workspace.",
+      "boundary": "No booking consent or calendar reservation implied.",
+      "evidence": [
+        "backend/app/Http/Controllers/PartnerV2Controller.php",
+        "backend/app/Services/AppointmentTime.php",
+        "docs/api/partner-v2.openapi.json"
+      ],
+      "schemas": [
+        {
+          "schema": "CreateIntent",
+          "side": "source",
+          "prefix": "api:partner.intent."
+        }
+      ],
+      "mappings": [
+        {
+          "source": [
+            "api:partner.intent.external_intent_id"
+          ],
+          "target": "db:partner_v2_operations.external_operation_id",
+          "transform": "Copy external intent ID",
+          "validation": "ASCII ID, scoped to request.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "api:partner.intent.action"
+          ],
+          "target": "db:partner_v2_operations.action",
+          "transform": "Copy enum",
+          "validation": "request/reschedule/cancel.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "api:partner.intent.appointment_id"
+          ],
+          "target": "db:partner_v2_operations.target_appointment_id",
+          "transform": "Cast integer or null",
+          "validation": "Required for reschedule/cancel, prohibited request; same job and owner.",
+          "requirement": "conditional",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "api:partner.intent.revision"
+          ],
+          "target": "db:partner_v2_operations.target_revision",
+          "transform": "Cast integer or null",
+          "validation": "Must match planned appointment revision.",
+          "requirement": "conditional",
+          "classification": "Confidential"
+        },
+        {
+          "source": [
+            "api:partner.intent.timezone"
+          ],
+          "target": "db:partner_v2_operations.timezone",
+          "transform": "Preserve validated timezone or null",
+          "validation": "IANA timezone; prohibited cancel.",
+          "requirement": "conditional",
+          "classification": "Confidential"
+        },
+        {
+          "source": [
+            "api:partner.intent.start_local",
+            "api:partner.intent.timezone"
+          ],
+          "target": "db:partner_v2_operations.starts_at",
+          "transform": "Convert local wall time to UTC with AppointmentTime; null for cancel",
+          "validation": "Reject nonexistent/ambiguous local time; start future within 366 days; end after start within 24 hours.",
+          "requirement": "conditional",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "api:partner.intent.end_local",
+            "api:partner.intent.timezone"
+          ],
+          "target": "db:partner_v2_operations.ends_at",
+          "transform": "Convert local wall time to UTC with AppointmentTime; null for cancel",
+          "validation": "Reject nonexistent/ambiguous local time; start future within 366 days; end after start within 24 hours.",
+          "requirement": "conditional",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "api:partner.path.externalRequestId",
+            "db:partner_service_requests.id"
+          ],
+          "target": "db:partner_v2_operations.partner_service_request_id",
+          "transform": "Resolve owned request",
+          "validation": "Tenant/member ownership.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "constant:intent"
+          ],
+          "target": "db:partner_v2_operations.operation",
+          "transform": "Set operation type",
+          "validation": "Fixed server value.",
+          "requirement": "derived",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "api:partner.intent.external_intent_id",
+            "api:partner.intent.action",
+            "api:partner.intent.appointment_id",
+            "api:partner.intent.revision",
+            "api:partner.intent.start_local",
+            "api:partner.intent.end_local",
+            "api:partner.intent.timezone"
+          ],
+          "target": "db:partner_v2_operations.request_fingerprint",
+          "transform": "SHA-256 sorted normalized JSON",
+          "validation": "Replay equality; operation receipt is not a booking.",
+          "requirement": "derived",
+          "classification": "Restricted"
+        }
+      ]
+    },
+    {
+      "id": "partner-intent-receipt",
+      "system": "Partner API v2",
+      "direction": "outbound",
+      "version": "1",
+      "authority": "TrustFix intent receipt, not appointment authority.",
+      "description": "Expose receipt and original requested times.",
+      "identity": "Owned request + operation ID.",
+      "validation": "Scope and ownership; status received and booking_changed false.",
+      "failure": "404/403 on unavailable record; conflicts remain separate.",
+      "reconciliation": "Fetch appointment projection for confirmed bookings.",
+      "boundary": "Do not expose raw receipt hashes.",
+      "evidence": [
+        "backend/app/Http/Controllers/PartnerV2Controller.php",
+        "docs/api/partner-v2.openapi.json"
+      ],
+      "schemas": [
+        {
+          "schema": "Intent",
+          "side": "target",
+          "prefix": "api:partner.receipt."
+        }
+      ],
+      "mappings": [
+        {
+          "source": [
+            "db:partner_v2_operations.external_operation_id"
+          ],
+          "target": "api:partner.receipt.external_intent_id",
+          "transform": "Project value",
+          "validation": "Allowlisted receipt field.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:partner_v2_operations.action"
+          ],
+          "target": "api:partner.receipt.action",
+          "transform": "Project value",
+          "validation": "Allowlisted receipt field.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:partner_v2_operations.target_appointment_id"
+          ],
+          "target": "api:partner.receipt.appointment_id",
+          "transform": "Project value",
+          "validation": "Allowlisted receipt field.",
+          "requirement": "conditional",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:partner_v2_operations.target_revision"
+          ],
+          "target": "api:partner.receipt.revision",
+          "transform": "Project value",
+          "validation": "Allowlisted receipt field.",
+          "requirement": "conditional",
+          "classification": "Confidential"
+        },
+        {
+          "source": [
+            "db:partner_v2_operations.timezone"
+          ],
+          "target": "api:partner.receipt.timezone",
+          "transform": "Project value",
+          "validation": "Allowlisted receipt field.",
+          "requirement": "conditional",
+          "classification": "Confidential"
+        },
+        {
+          "source": [
+            "db:partner_v2_operations.starts_at"
+          ],
+          "target": "api:partner.receipt.starts_at",
+          "transform": "UTC representation or null",
+          "validation": "Allowlisted receipt field.",
+          "requirement": "conditional",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:partner_v2_operations.ends_at"
+          ],
+          "target": "api:partner.receipt.ends_at",
+          "transform": "UTC representation or null",
+          "validation": "Allowlisted receipt field.",
+          "requirement": "conditional",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:partner_v2_operations.created_at"
+          ],
+          "target": "api:partner.receipt.created_at",
+          "transform": "UTC representation or null",
+          "validation": "Allowlisted receipt field.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "constant:received"
+          ],
+          "target": "api:partner.receipt.status",
+          "transform": "Fixed receipt status",
+          "validation": "Not booking state.",
+          "requirement": "derived",
+          "classification": "Internal"
+        },
+        {
+          "source": [
+            "constant:false"
+          ],
+          "target": "api:partner.receipt.booking_changed",
+          "transform": "Fixed boolean",
+          "validation": "Never mutate booking.",
+          "requirement": "derived",
+          "classification": "Internal"
+        }
+      ]
+    },
+    {
+      "id": "partner-appointment-read",
+      "system": "Partner API v2",
+      "direction": "outbound",
+      "version": "1",
+      "authority": "TrustFix job_appointments.",
+      "description": "Expose current canonical visits.",
+      "identity": "Owned request job/member + appointment.id/revision.",
+      "validation": "Allowlist; active member; appointments read scope.",
+      "failure": "403/404 if unauthorized.",
+      "reconciliation": "Re-read latest revision before proposing an intent.",
+      "boundary": "No participant IDs, contact, address or payments.",
+      "evidence": [
+        "backend/app/Http/Controllers/PartnerV2Controller.php",
+        "backend/app/Models/JobAppointment.php",
+        "docs/api/partner-v2.openapi.json"
+      ],
+      "schemas": [
+        {
+          "schema": "Appointment",
+          "side": "target",
+          "prefix": "api:partner.appointment."
+        }
+      ],
+      "mappings": [
+        {
+          "source": [
+            "db:job_appointments.id"
+          ],
+          "target": "api:partner.appointment.id",
+          "transform": "Project allowlisted field",
+          "validation": "Owned job and member only.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:job_appointments.kind"
+          ],
+          "target": "api:partner.appointment.kind",
+          "transform": "Project allowlisted field",
+          "validation": "Owned job and member only.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:job_appointments.status"
+          ],
+          "target": "api:partner.appointment.status",
+          "transform": "Project allowlisted field",
+          "validation": "Owned job and member only.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:job_appointments.timezone"
+          ],
+          "target": "api:partner.appointment.timezone",
+          "transform": "Project allowlisted field",
+          "validation": "Owned job and member only.",
+          "requirement": "required",
+          "classification": "Confidential"
+        },
+        {
+          "source": [
+            "db:job_appointments.starts_at"
+          ],
+          "target": "api:partner.appointment.starts_at",
+          "transform": "Project UTC timestamp or null",
+          "validation": "Owned job and member only.",
+          "requirement": "required",
+          "classification": "Confidential"
+        },
+        {
+          "source": [
+            "db:job_appointments.ends_at"
+          ],
+          "target": "api:partner.appointment.ends_at",
+          "transform": "Project UTC timestamp or null",
+          "validation": "Owned job and member only.",
+          "requirement": "optional",
+          "classification": "Confidential"
+        },
+        {
+          "source": [
+            "db:job_appointments.actual_started_at"
+          ],
+          "target": "api:partner.appointment.actual_started_at",
+          "transform": "Project UTC timestamp or null",
+          "validation": "Owned job and member only.",
+          "requirement": "optional",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:job_appointments.actual_ended_at"
+          ],
+          "target": "api:partner.appointment.actual_ended_at",
+          "transform": "Project UTC timestamp or null",
+          "validation": "Owned job and member only.",
+          "requirement": "optional",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:job_appointments.revision"
+          ],
+          "target": "api:partner.appointment.revision",
+          "transform": "Project allowlisted field",
+          "validation": "Owned job and member only.",
+          "requirement": "required",
+          "classification": "Confidential"
+        }
+      ]
+    },
+    {
+      "id": "partner-event-poll",
+      "system": "Partner API v2",
+      "direction": "outbound",
+      "version": "1",
+      "authority": "TrustFix job_activities.",
+      "description": "Poll allowlisted activity facts.",
+      "identity": "job-activity- prefix + internal activity id.",
+      "validation": "Owned job; scope-dependent event types; page 1–10000, per_page 1–100.",
+      "failure": "403/404 on unauthorized; 422 invalid page.",
+      "reconciliation": "Deduplicate event_id; newest-first pagination is not a durable cursor; periodically re-read overlapping pages.",
+      "boundary": "Never export activity description or raw metadata.",
+      "evidence": [
+        "backend/app/Http/Controllers/PartnerV2Controller.php",
+        "docs/api/partner-v2.openapi.json"
+      ],
+      "schemas": [
+        {
+          "schema": "Event",
+          "side": "target",
+          "prefix": "api:partner.event."
+        },
+        {
+          "schema": "Pagination",
+          "side": "target",
+          "prefix": "api:partner.page."
+        }
+      ],
+      "mappings": [
+        {
+          "source": [
+            "db:job_activities.id"
+          ],
+          "target": "api:partner.event.event_id",
+          "transform": "Prefix job-activity-",
+          "validation": "Validate against owning contract; prevent cross-owner access.",
+          "requirement": "required",
+          "classification": "Confidential"
+        },
+        {
+          "source": [
+            "db:job_activities.activity_type"
+          ],
+          "target": "api:partner.event.type",
+          "transform": "Allowlist type",
+          "validation": "Validate against owning contract; prevent cross-owner access.",
+          "requirement": "required",
+          "classification": "Confidential"
+        },
+        {
+          "source": [
+            "db:job_activities.created_at"
+          ],
+          "target": "api:partner.event.occurred_at",
+          "transform": "UTC ISO-8601",
+          "validation": "Validate against owning contract; prevent cross-owner access.",
+          "requirement": "required",
+          "classification": "Confidential"
+        },
+        {
+          "source": [
+            "runtime:paginator.page"
+          ],
+          "target": "api:partner.page.page",
+          "transform": "Project paginator field",
+          "validation": "Bounded page size.",
+          "requirement": "derived",
+          "classification": "Internal"
+        },
+        {
+          "source": [
+            "runtime:paginator.per_page"
+          ],
+          "target": "api:partner.page.per_page",
+          "transform": "Project paginator field",
+          "validation": "Bounded page size.",
+          "requirement": "derived",
+          "classification": "Internal"
+        },
+        {
+          "source": [
+            "runtime:paginator.has_more"
+          ],
+          "target": "api:partner.page.has_more",
+          "transform": "Project paginator field",
+          "validation": "Bounded page size.",
+          "requirement": "derived",
+          "classification": "Internal"
+        }
+      ]
+    },
+    {
+      "id": "stripe-reserve",
+      "system": "Stripe",
+      "direction": "internal",
+      "version": "1",
+      "authority": "TrustFix approved immutable payment agreement.",
+      "description": "Reserve one initial payable, operation and authorization journal before external request.",
+      "identity": "job initial payable key, operation key, installment and payment IDs.",
+      "validation": "Approved agreement hash; owner, job, payment safety flags; transactional locks.",
+      "failure": "Reject conflicting payable or changed agreement.",
+      "reconciliation": "Reuse existing reservation; do not create another external intent to resolve uncertainty.",
+      "boundary": "Cents, currency and identifiers; no raw card data.",
+      "evidence": [
+        "backend/app/Services/PaymentCheckoutReservation.php",
+        "backend/app/Services/PaymentAgreementService.php",
+        "backend/app/Services/PaymentSafetyGuard.php"
+      ],
+      "schemas": [],
+      "mappings": [
+        {
+          "source": [
+            "db:payment_agreements.job_id"
+          ],
+          "target": "db:payments.job_id",
+          "transform": "Copy immutable approved terms",
+          "validation": "Match authorized customer/job and agreement.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:payment_agreements.customer_id"
+          ],
+          "target": "db:payments.customer_id",
+          "transform": "Copy immutable approved terms",
+          "validation": "Match authorized customer/job and agreement.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:payment_agreements.contractor_id"
+          ],
+          "target": "db:payments.contractor_id",
+          "transform": "Copy immutable approved terms",
+          "validation": "Match authorized customer/job and agreement.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:payment_agreements.amount_cents"
+          ],
+          "target": "db:payments.amount_cents",
+          "transform": "Copy immutable approved terms",
+          "validation": "Match authorized customer/job and agreement.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:payment_agreements.platform_fee_cents"
+          ],
+          "target": "db:payments.platform_fee_cents",
+          "transform": "Copy immutable approved terms",
+          "validation": "Match authorized customer/job and agreement.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:payment_agreements.currency"
+          ],
+          "target": "db:payments.currency",
+          "transform": "Copy immutable approved terms",
+          "validation": "Match authorized customer/job and agreement.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:payment_agreements.amount_cents"
+          ],
+          "target": "db:payment_installments.amount_cents",
+          "transform": "Copy approved terms",
+          "validation": "Same as payment.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:payment_agreements.platform_fee_cents"
+          ],
+          "target": "db:payment_installments.platform_fee_cents",
+          "transform": "Copy approved terms",
+          "validation": "Same as payment.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:payment_agreements.currency"
+          ],
+          "target": "db:payment_installments.currency",
+          "transform": "Copy approved terms",
+          "validation": "Same as payment.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:payment_agreements.id"
+          ],
+          "target": "db:payment_installments.payment_agreement_id",
+          "transform": "Bind immutable relationship",
+          "validation": "Persist in same transaction.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:payments.id"
+          ],
+          "target": "db:payment_installments.payment_id",
+          "transform": "Bind immutable relationship",
+          "validation": "Persist in same transaction.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:payment_installments.id"
+          ],
+          "target": "db:stripe_operation_requests.payment_installment_id",
+          "transform": "Bind immutable relationship",
+          "validation": "Persist in same transaction.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:payments.customer_id"
+          ],
+          "target": "db:stripe_operation_requests.actor_id",
+          "transform": "Bind immutable relationship",
+          "validation": "Persist in same transaction.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:stripe_operation_requests.id"
+          ],
+          "target": "db:stripe_operation_processing.operation_request_id",
+          "transform": "Bind immutable relationship",
+          "validation": "Persist in same transaction.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:jobs.id"
+          ],
+          "target": "db:payment_installments.payable_key",
+          "transform": "job:<id>:initial",
+          "validation": "Immutable reservation; no raw value in exports.",
+          "requirement": "derived",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "runtime:random_bytes"
+          ],
+          "target": "db:payment_installments.transfer_group",
+          "transform": "Random transfer group",
+          "validation": "Immutable reservation; no raw value in exports.",
+          "requirement": "derived",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:payment_installments.payable_key"
+          ],
+          "target": "db:stripe_operation_requests.operation_key",
+          "transform": "Append :intent",
+          "validation": "Immutable reservation; no raw value in exports.",
+          "requirement": "derived",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "runtime:random_bytes"
+          ],
+          "target": "db:stripe_operation_requests.idempotency_key",
+          "transform": "Generate stable intent operation key",
+          "validation": "Immutable reservation; no raw value in exports.",
+          "requirement": "derived",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "runtime:stripe.api_secret"
+          ],
+          "target": "db:stripe_operation_requests.credential_sha256",
+          "transform": "SHA-256; no secret persisted",
+          "validation": "Immutable reservation; no raw value in exports.",
+          "requirement": "derived",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "constant:pinned_api_version"
+          ],
+          "target": "db:stripe_operation_requests.stripe_api_version",
+          "transform": "Copy gateway version",
+          "validation": "Immutable reservation; no raw value in exports.",
+          "requirement": "derived",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "runtime:checkout.payload"
+          ],
+          "target": "db:stripe_operation_requests.payload_encrypted",
+          "transform": "Encrypt serialized request",
+          "validation": "Immutable reservation; no raw value in exports.",
+          "requirement": "derived",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "runtime:checkout.payload"
+          ],
+          "target": "db:stripe_operation_requests.payload_sha256",
+          "transform": "SHA-256 serialized request",
+          "validation": "Immutable reservation; no raw value in exports.",
+          "requirement": "derived",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "runtime:server.now"
+          ],
+          "target": "db:stripe_operation_requests.retry_until",
+          "transform": "Add 23 hours",
+          "validation": "Immutable reservation; no raw value in exports.",
+          "requirement": "derived",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "runtime:installment.snapshot"
+          ],
+          "target": "db:payment_installments.installment_sha256",
+          "transform": "SHA-256 serialized installment",
+          "validation": "Immutable reservation; no raw value in exports.",
+          "requirement": "derived",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "constant:requires_payment_method"
+          ],
+          "target": "db:payments.status",
+          "transform": "Initial status",
+          "validation": "Immutable reservation; no raw value in exports.",
+          "requirement": "derived",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "constant:pending"
+          ],
+          "target": "db:stripe_operation_processing.status",
+          "transform": "Initial status",
+          "validation": "Immutable reservation; no raw value in exports.",
+          "requirement": "derived",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "constant:zero"
+          ],
+          "target": "db:stripe_operation_processing.attempts",
+          "transform": "Initial count",
+          "validation": "Immutable reservation; no raw value in exports.",
+          "requirement": "derived",
+          "classification": "Restricted"
+        }
+      ]
+    },
+    {
+      "id": "stripe-intent-create",
+      "system": "Stripe",
+      "direction": "outbound",
+      "version": "1",
+      "authority": "TrustFix reserved installment and operation; Stripe owns provider intent.",
+      "description": "Create platform PaymentIntent using immutable request and idempotency key.",
+      "identity": "Stable operation key, transfer group, and returned pi_ ID.",
+      "validation": "Integer USD cents 50–99999999; pinned credential/version; bounded metadata, automatic capture, no redirect.",
+      "failure": "Retry bounded transport errors; uncertain response requires reconciliation.",
+      "reconciliation": "Verify exact returned amount/currency/group/metadata and bind provider ID only once.",
+      "boundary": "Never export card data or client secret; IDs only in metadata; description contains job number.",
+      "evidence": [
+        "backend/app/Services/StripePaymentGateway.php",
+        "backend/app/Services/StripePaymentIntentExecutor.php",
+        "backend/app/Services/PaymentCheckoutReservation.php",
+        "backend/app/Services/PaymentCheckoutService.php"
+      ],
+      "schemas": [],
+      "mappings": [
+        {
+          "source": [
+            "db:payment_installments.amount_cents"
+          ],
+          "target": "api:stripe.intent.amount",
+          "transform": "Integer cents",
+          "validation": "Validate immutable payload and provider response.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:payment_installments.currency"
+          ],
+          "target": "api:stripe.intent.currency",
+          "transform": "Fixed usd; verify terms",
+          "validation": "Validate immutable payload and provider response.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:payment_installments.transfer_group"
+          ],
+          "target": "api:stripe.intent.transfer_group",
+          "transform": "Copy reserved transfer group",
+          "validation": "Validate immutable payload and provider response.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:stripe_operation_requests.idempotency_key"
+          ],
+          "target": "api:stripe.intent.header.idempotency_key",
+          "transform": "Use reserved request header",
+          "validation": "Validate immutable payload and provider response.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:payment_agreements.job_id"
+          ],
+          "target": "api:stripe.intent.metadata.trustfix_job_id",
+          "transform": "Stringify id",
+          "validation": "Validate immutable payload and provider response.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:payments.id"
+          ],
+          "target": "api:stripe.intent.metadata.trustfix_payment_id",
+          "transform": "Stringify id",
+          "validation": "Validate immutable payload and provider response.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:payment_installments.id"
+          ],
+          "target": "api:stripe.intent.metadata.trustfix_installment_id",
+          "transform": "Stringify id",
+          "validation": "Validate immutable payload and provider response.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:payment_agreements.id"
+          ],
+          "target": "api:stripe.intent.metadata.trustfix_agreement_id",
+          "transform": "Stringify id",
+          "validation": "Validate immutable payload and provider response.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:payment_agreements.agreement_sha256"
+          ],
+          "target": "api:stripe.intent.metadata.trustfix_agreement_sha256",
+          "transform": "Copy approved hash",
+          "validation": "Validate immutable payload and provider response.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:payment_agreements.job_id"
+          ],
+          "target": "api:stripe.intent.description",
+          "transform": "Construct TrustFix job number",
+          "validation": "Validate immutable payload and provider response.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "constant:automatic"
+          ],
+          "target": "api:stripe.intent.capture_method",
+          "transform": "Set gateway policy",
+          "validation": "Verify response where applicable.",
+          "requirement": "derived",
+          "classification": "Internal"
+        },
+        {
+          "source": [
+            "constant:true"
+          ],
+          "target": "api:stripe.intent.automatic_payment_methods.enabled",
+          "transform": "Set gateway policy",
+          "validation": "Verify response where applicable.",
+          "requirement": "derived",
+          "classification": "Internal"
+        },
+        {
+          "source": [
+            "constant:never"
+          ],
+          "target": "api:stripe.intent.automatic_payment_methods.allow_redirects",
+          "transform": "Set gateway policy",
+          "validation": "Verify response where applicable.",
+          "requirement": "derived",
+          "classification": "Internal"
+        },
+        {
+          "source": [
+            "constant:separate_charges_transfers_v1"
+          ],
+          "target": "api:stripe.intent.metadata.trustfix_payment_model",
+          "transform": "Set gateway policy",
+          "validation": "Verify response where applicable.",
+          "requirement": "derived",
+          "classification": "Internal"
+        }
+      ]
+    },
+    {
+      "id": "stripe-intent-binding",
+      "system": "Stripe",
+      "direction": "inbound",
+      "version": "1",
+      "authority": "Stripe PaymentIntent ID; TrustFix owns binding.",
+      "description": "Save verified provider intent and completed operation.",
+      "identity": "Payment ID, operation ID, pi_ provider ID.",
+      "validation": "Validate response and lease; do not replace already-bound ID.",
+      "failure": "Mismatch or uncertainty requires reconciliation.",
+      "reconciliation": "Only same reserved operation and same key may be retried.",
+      "boundary": "Client secret stays in authorized checkout response, not catalog or metadata export.",
+      "evidence": [
+        "backend/app/Services/StripePaymentIntentExecutor.php",
+        "backend/app/Services/StripePaymentGateway.php",
+        "backend/app/Services/PaymentCheckoutService.php"
+      ],
+      "schemas": [],
+      "mappings": [
+        {
+          "source": [
+            "api:stripe.intent_result.id"
+          ],
+          "target": "db:payments.stripe_payment_intent_id",
+          "transform": "Bind verified pi_ ID",
+          "validation": "Provider terms match; lease guarded write.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "api:stripe.intent_result.id"
+          ],
+          "target": "db:stripe_operation_processing.stripe_object_id",
+          "transform": "Bind verified pi_ ID",
+          "validation": "Provider terms match; lease guarded write.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "constant:completed"
+          ],
+          "target": "db:stripe_operation_processing.status",
+          "transform": "Mark completed after binding",
+          "validation": "Single transaction.",
+          "requirement": "derived",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "api:stripe.intent_read.client_secret"
+          ],
+          "target": "api:trustfix.checkout.client_secret",
+          "transform": "Pass authorized checkout secret after provider verification",
+          "validation": "Do not persist in dictionary or log; correct customer only.",
+          "requirement": "conditional",
+          "classification": "Restricted"
+        }
+      ]
+    },
+    {
+      "id": "stripe-webhook-inbox",
+      "system": "Stripe",
+      "direction": "inbound",
+      "version": "1",
+      "authority": "Stripe signed event; TrustFix durable immutable receipt.",
+      "description": "Verify signature before JSON use and enqueue durable processing state.",
+      "identity": "Stripe event ID unique; account/mode/type/version/time must match duplicate.",
+      "validation": "Signature and timestamp tolerance; payment safety guard; event shape.",
+      "failure": "400 malformed/signature; 409 conflicting duplicate; 503 missing processing state.",
+      "reconciliation": "Keep original encrypted payload; duplicate preserves attempts and receipt ID.",
+      "boundary": "Raw event and signing secret restricted; no values in catalog.",
+      "evidence": [
+        "backend/app/Services/StripeEventInbox.php",
+        "backend/app/Services/StripeEventProcessor.php",
+        "backend/app/Services/PaymentSafetyGuard.php"
+      ],
+      "schemas": [],
+      "mappings": [
+        {
+          "source": [
+            "api:stripe.event.id"
+          ],
+          "target": "db:stripe_event_receipts.stripe_event_id",
+          "transform": "Copy event ID",
+          "validation": "Validate envelope and mode.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "api:stripe.event.account"
+          ],
+          "target": "db:stripe_event_receipts.stripe_account_id",
+          "transform": "Copy optional account",
+          "validation": "Validate envelope and mode.",
+          "requirement": "optional",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "api:stripe.event.type"
+          ],
+          "target": "db:stripe_event_receipts.event_type",
+          "transform": "Copy type",
+          "validation": "Validate envelope and mode.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "api:stripe.event.livemode"
+          ],
+          "target": "db:stripe_event_receipts.livemode",
+          "transform": "Copy boolean",
+          "validation": "Validate envelope and mode.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "api:stripe.event.api_version"
+          ],
+          "target": "db:stripe_event_receipts.api_version",
+          "transform": "Copy optional version",
+          "validation": "Validate envelope and mode.",
+          "requirement": "optional",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "api:stripe.event.created"
+          ],
+          "target": "db:stripe_event_receipts.stripe_created_at",
+          "transform": "Preserve provider epoch seconds",
+          "validation": "Validate envelope and mode.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "api:stripe.webhook.raw_body"
+          ],
+          "target": "db:stripe_event_receipts.payload_encrypted",
+          "transform": "Encrypt exact body",
+          "validation": "Signature verified first.",
+          "requirement": "derived",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "api:stripe.webhook.raw_body"
+          ],
+          "target": "db:stripe_event_receipts.payload_sha256",
+          "transform": "SHA-256 exact body",
+          "validation": "Retain original receipt; not duplicate-payload equality gate.",
+          "requirement": "derived",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:stripe_event_receipts.id"
+          ],
+          "target": "db:stripe_event_processing.stripe_event_receipt_id",
+          "transform": "Create processing state",
+          "validation": "Same transaction.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "constant:pending"
+          ],
+          "target": "db:stripe_event_processing.status",
+          "transform": "Initialize state",
+          "validation": "Immutable receipt separate from mutable processing.",
+          "requirement": "derived",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "constant:zero"
+          ],
+          "target": "db:stripe_event_processing.attempts",
+          "transform": "Initialize state",
+          "validation": "Immutable receipt separate from mutable processing.",
+          "requirement": "derived",
+          "classification": "Restricted"
+        }
+      ]
+    },
+    {
+      "id": "stripe-funding-reconcile",
+      "system": "Stripe",
+      "direction": "inbound",
+      "version": "1",
+      "authority": "Stripe terminal intent; TrustFix authoritative local journal and state.",
+      "description": "Reconcile succeeded/canceled signed events to pre-bound payment.",
+      "identity": "pi_ ID, completed operation, unique payment journal entry key, receipt ID.",
+      "validation": "Check amount, currency, group, metadata, API version, charge and state against local immutable terms.",
+      "failure": "Unknown TrustFix binding retries; conflicting entry/state fails closed; unrelated intents ignored.",
+      "reconciliation": "Success writes journal and paid_at once; cancellation zero-cent journal only if not already funded; never release contractor funds from this event alone.",
+      "boundary": "Do not trust browser payment status or metadata for binding.",
+      "evidence": [
+        "backend/app/Services/StripePaymentIntentReconciler.php",
+        "backend/app/Services/StripeEventProcessor.php"
+      ],
+      "schemas": [],
+      "mappings": [
+        {
+          "source": [
+            "api:stripe.event.data.object.id",
+            "db:payments.stripe_payment_intent_id"
+          ],
+          "target": "db:payment_journal_entries.stripe_object_id",
+          "transform": "Resolve already-bound intent",
+          "validation": "Cannot bind using metadata alone.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:payments.id"
+          ],
+          "target": "db:payment_journal_entries.payment_id",
+          "transform": "Bind local payment",
+          "validation": "Match immutable payable.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:stripe_event_receipts.id"
+          ],
+          "target": "db:payment_journal_entries.stripe_event_receipt_id",
+          "transform": "Link verified receipt",
+          "validation": "Exactly one successful transition journal.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "api:stripe.event.type",
+            "db:payments.id"
+          ],
+          "target": "db:payment_journal_entries.entry_key",
+          "transform": "payment:<id>:succeeded or :cancelled",
+          "validation": "Unique; reject conflicting prior journal.",
+          "requirement": "derived",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "api:stripe.event.type"
+          ],
+          "target": "db:payment_journal_entries.entry_type",
+          "transform": "Map to payment_succeeded or payment_intent_cancelled",
+          "validation": "Only terminal supported types.",
+          "requirement": "derived",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "api:stripe.event.type",
+            "db:payment_installments.amount_cents"
+          ],
+          "target": "db:payment_journal_entries.amount_cents",
+          "transform": "Reserved cents if succeeded; zero if canceled",
+          "validation": "Provider funding matches reserved terms.",
+          "requirement": "derived",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:payments.currency"
+          ],
+          "target": "db:payment_journal_entries.currency",
+          "transform": "Copy local currency",
+          "validation": "Provider and terms match.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "api:stripe.event.data.object.latest_charge",
+            "api:stripe.event.data.object.canceled_at"
+          ],
+          "target": "db:payment_journal_entries.details",
+          "transform": "Store verified charge ID or cancellation timestamp",
+          "validation": "Check ch_ prefix or valid time.",
+          "requirement": "conditional",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "api:stripe.event.type"
+          ],
+          "target": "db:payments.status",
+          "transform": "Map succeeded or cancelled",
+          "validation": "Reject illegal transition.",
+          "requirement": "derived",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "runtime:server.now",
+            "api:stripe.event.type"
+          ],
+          "target": "db:payments.paid_at",
+          "transform": "Set once on success",
+          "validation": "Never set for cancellation.",
+          "requirement": "conditional",
+          "classification": "Restricted"
+        }
+      ]
+    },
+    {
+      "id": "stripe-manual-transfer",
+      "system": "Stripe",
+      "direction": "outbound",
+      "version": "1",
+      "authority": "TrustFix authorized release and verified provider charge.",
+      "description": "Admin-triggered contractor transfer, not bank payout.",
+      "identity": "Installment, operation key, idempotency key, verified source charge; tr_ result.",
+      "validation": "Manual-release flag; funded terms, destination readiness and authorization; lock state.",
+      "failure": "Bounded retries; invalid/uncertain response held for reconciliation.",
+      "reconciliation": "Check completed operation and journal before retry; Stripe bank payouts are separate.",
+      "boundary": "Destination account and payment references restricted.",
+      "evidence": [
+        "backend/app/Services/ManualPaymentReleaseService.php",
+        "backend/app/Services/StripePaymentGateway.php",
+        "backend/app/Services/PaymentSafetyGuard.php"
+      ],
+      "schemas": [],
+      "mappings": [
+        {
+          "source": [
+            "db:payment_installments.amount_cents",
+            "db:payment_installments.platform_fee_cents"
+          ],
+          "target": "api:stripe.transfer.amount",
+          "transform": "Subtract recorded platform fee",
+          "validation": "Integer cents; must be valid proceeds.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:payment_installments.currency"
+          ],
+          "target": "api:stripe.transfer.currency",
+          "transform": "Copy reserved value",
+          "validation": "Matches funded immutable terms; never trust caller-provided destination.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:contractor_profiles.stripe_account_id"
+          ],
+          "target": "api:stripe.transfer.destination",
+          "transform": "Copy reserved value",
+          "validation": "Matches funded immutable terms; never trust caller-provided destination.",
+          "requirement": "required",
+          "classification": "Confidential"
+        },
+        {
+          "source": [
+            "db:payment_installments.transfer_group"
+          ],
+          "target": "api:stripe.transfer.transfer_group",
+          "transform": "Copy reserved value",
+          "validation": "Matches funded immutable terms; never trust caller-provided destination.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:payment_journal_entries.details"
+          ],
+          "target": "api:stripe.transfer.source_transaction",
+          "transform": "Extract verified charge ID",
+          "validation": "Matches funded immutable terms; never trust caller-provided destination.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:stripe_operation_requests.idempotency_key"
+          ],
+          "target": "api:stripe.transfer.header.idempotency_key",
+          "transform": "Copy reserved value",
+          "validation": "Matches funded immutable terms; never trust caller-provided destination.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:payments.job_id"
+          ],
+          "target": "api:stripe.transfer.metadata.trustfix_job_id",
+          "transform": "Stringify local ID",
+          "validation": "Verify against reserved payload.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:payments.id"
+          ],
+          "target": "api:stripe.transfer.metadata.trustfix_payment_id",
+          "transform": "Stringify local ID",
+          "validation": "Verify against reserved payload.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:payment_installments.id"
+          ],
+          "target": "api:stripe.transfer.metadata.trustfix_installment_id",
+          "transform": "Stringify local ID",
+          "validation": "Verify against reserved payload.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:payment_agreements.id"
+          ],
+          "target": "api:stripe.transfer.metadata.trustfix_agreement_id",
+          "transform": "Stringify local ID",
+          "validation": "Verify against reserved payload.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "api:stripe.transfer_result.id"
+          ],
+          "target": "db:stripe_operation_processing.stripe_object_id",
+          "transform": "Bind tr_ result",
+          "validation": "Lease and validated response.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "api:stripe.transfer_result.id"
+          ],
+          "target": "db:payment_journal_entries.stripe_object_id",
+          "transform": "Record transfer completion",
+          "validation": "Immutable journal.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:payments.job_id"
+          ],
+          "target": "api:stripe.transfer.description",
+          "transform": "Format TrustFix contractor proceeds for job number",
+          "validation": "No free-text job information.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "constant:separate_charges_transfers_v1"
+          ],
+          "target": "api:stripe.transfer.metadata.trustfix_payment_model",
+          "transform": "Fixed gateway model",
+          "validation": "Verify against provider response.",
+          "requirement": "derived",
+          "classification": "Internal"
+        }
+      ]
+    },
+    {
+      "id": "stripe-manual-refund",
+      "system": "Stripe",
+      "direction": "outbound",
+      "version": "1",
+      "authority": "TrustFix admin-approved refund; Stripe refund/reversal objects.",
+      "description": "Full refund; reverse existing contractor transfer first if required.",
+      "identity": "Installment-specific operation IDs; stable idempotency keys; pi_/ch_/tr_ bindings.",
+      "validation": "Refund safety flag, funded terms, refund eligibility; verified transfer and charge.",
+      "failure": "Uncertain/mismatched operations retained for reconciliation; do not issue duplicate refund.",
+      "reconciliation": "Validate provider results and signed events; when reversal required, complete before refund.",
+      "boundary": "Only allowlisted metadata; no refund promises or automation implied.",
+      "evidence": [
+        "backend/app/Services/ManualPaymentRefundService.php",
+        "backend/app/Services/StripePaymentGateway.php",
+        "backend/app/Services/PaymentSafetyGuard.php"
+      ],
+      "schemas": [],
+      "mappings": [
+        {
+          "source": [
+            "db:payment_installments.amount_cents"
+          ],
+          "target": "api:stripe.refund.amount",
+          "transform": "Full recorded amount in cents",
+          "validation": "Match verified original payment.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:payment_installments.currency"
+          ],
+          "target": "runtime:stripe.refund.expected_currency",
+          "transform": "Use reserved USD terms; verify returned currency",
+          "validation": "Validate response currency; not sent to Stripe.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:payments.stripe_payment_intent_id"
+          ],
+          "target": "api:stripe.refund.payment_intent",
+          "transform": "Use bound intent ID",
+          "validation": "Match verified funded charge.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:payment_journal_entries.details"
+          ],
+          "target": "runtime:stripe.refund.charge_id",
+          "transform": "Extract verified funding charge",
+          "validation": "Compare provider snapshot.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "constant:requested_by_customer"
+          ],
+          "target": "api:stripe.refund.reason",
+          "transform": "Fixed reason code",
+          "validation": "Not free text.",
+          "requirement": "derived",
+          "classification": "Internal"
+        },
+        {
+          "source": [
+            "db:payment_installments.amount_cents",
+            "db:payment_installments.platform_fee_cents"
+          ],
+          "target": "api:stripe.reversal.amount",
+          "transform": "Recorded contractor proceeds",
+          "validation": "Only if release occurred; verify amount.",
+          "requirement": "conditional",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:stripe_operation_processing.stripe_object_id"
+          ],
+          "target": "api:stripe.reversal.path.transfer_id",
+          "transform": "Use completed transfer ID",
+          "validation": "tr_ prefix, same installment.",
+          "requirement": "conditional",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:stripe_operation_requests.idempotency_key"
+          ],
+          "target": "api:stripe.refund.header.idempotency_key",
+          "transform": "Use reserved operation-specific key",
+          "validation": "Never generate new key for retry.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:payments.job_id"
+          ],
+          "target": "api:stripe.refund.metadata.trustfix_job_id",
+          "transform": "Stringify local ID",
+          "validation": "Match reserved operation.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:payments.id"
+          ],
+          "target": "api:stripe.refund.metadata.trustfix_payment_id",
+          "transform": "Stringify local ID",
+          "validation": "Match reserved operation.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:payment_installments.id"
+          ],
+          "target": "api:stripe.refund.metadata.trustfix_installment_id",
+          "transform": "Stringify local ID",
+          "validation": "Match reserved operation.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:payment_agreements.id"
+          ],
+          "target": "api:stripe.refund.metadata.trustfix_agreement_id",
+          "transform": "Stringify local ID",
+          "validation": "Match reserved operation.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:stripe_operation_requests.idempotency_key"
+          ],
+          "target": "api:stripe.reversal.header.idempotency_key",
+          "transform": "Use reserved operation-specific key",
+          "validation": "Never generate new key for retry.",
+          "requirement": "conditional",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:payments.job_id"
+          ],
+          "target": "api:stripe.reversal.metadata.trustfix_job_id",
+          "transform": "Stringify local ID",
+          "validation": "Match reserved operation.",
+          "requirement": "conditional",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:payments.id"
+          ],
+          "target": "api:stripe.reversal.metadata.trustfix_payment_id",
+          "transform": "Stringify local ID",
+          "validation": "Match reserved operation.",
+          "requirement": "conditional",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:payment_installments.id"
+          ],
+          "target": "api:stripe.reversal.metadata.trustfix_installment_id",
+          "transform": "Stringify local ID",
+          "validation": "Match reserved operation.",
+          "requirement": "conditional",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:payment_agreements.id"
+          ],
+          "target": "api:stripe.reversal.metadata.trustfix_agreement_id",
+          "transform": "Stringify local ID",
+          "validation": "Match reserved operation.",
+          "requirement": "conditional",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "api:stripe.refund_result.id",
+            "api:stripe.reversal_result.id"
+          ],
+          "target": "db:stripe_operation_processing.stripe_object_id",
+          "transform": "Bind verified object to respective operation",
+          "validation": "Verify refund/reversal type, amount and reference.",
+          "requirement": "conditional",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "api:stripe.refund_result.id",
+            "api:stripe.reversal_result.id"
+          ],
+          "target": "db:payment_journal_entries.stripe_object_id",
+          "transform": "Journal verified operation result",
+          "validation": "Separate journal for reversal and refund.",
+          "requirement": "conditional",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "constant:separate_charges_transfers_v1"
+          ],
+          "target": "api:stripe.refund.metadata.trustfix_payment_model",
+          "transform": "Fixed gateway model",
+          "validation": "Verify against provider response.",
+          "requirement": "derived",
+          "classification": "Internal"
+        },
+        {
+          "source": [
+            "constant:separate_charges_transfers_v1"
+          ],
+          "target": "api:stripe.reversal.metadata.trustfix_payment_model",
+          "transform": "Fixed gateway model",
+          "validation": "Verify against provider response.",
+          "requirement": "derived",
+          "classification": "Internal"
+        }
+      ]
+    },
+    {
+      "id": "calendar-oauth",
+      "system": "Calendars",
+      "direction": "bidirectional",
+      "version": "1",
+      "authority": "Provider owns authorization and identity; TrustFix owns connection.",
+      "description": "OAuth start, finish, refresh and local disconnect.",
+      "identity": "User + provider; state hash; stable provider identity hash.",
+      "validation": "Enabled provider config; HTTPS callback; PKCE S256; bounded expiry; require initial refresh token.",
+      "failure": "Invalid/expired state, mismatched identity or missing grant fails closed; reconnect-required clears tokens.",
+      "reconciliation": "Refresh under locked connection; preserve prior refresh token if provider does not rotate; local disconnect clears credentials.",
+      "boundary": "Tokens and verifier encrypted; state hashed; no actual tokens in catalog; disconnect does not guarantee remote consent revocation.",
+      "evidence": [
+        "backend/app/Http/Controllers/CalendarConnectionController.php",
+        "backend/app/Services/CalendarProvider.php",
+        "backend/app/Models/CalendarConnection.php"
+      ],
+      "schemas": [],
+      "mappings": [
+        {
+          "source": [
+            "runtime:authenticated_user.id"
+          ],
+          "target": "db:calendar_connections.user_id",
+          "transform": "Bind user",
+          "validation": "Authenticated user.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "runtime:calendar.provider"
+          ],
+          "target": "db:calendar_connections.provider",
+          "transform": "Bind provider",
+          "validation": "Google or Microsoft.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "runtime:oauth.state"
+          ],
+          "target": "db:calendar_connections.state_hash",
+          "transform": "SHA-256",
+          "validation": "One-time, expires; hash comparison.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "runtime:oauth.verifier"
+          ],
+          "target": "db:calendar_connections.code_verifier",
+          "transform": "Store encrypted value",
+          "validation": "PKCE S256.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "runtime:server.now"
+          ],
+          "target": "db:calendar_connections.state_expires_at",
+          "transform": "Now plus 10 minutes",
+          "validation": "Short-lived state.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "api:calendar.token.access_token"
+          ],
+          "target": "db:calendar_connections.access_token",
+          "transform": "Encrypt via model",
+          "validation": "Nonempty valid token.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "api:calendar.token.refresh_token"
+          ],
+          "target": "db:calendar_connections.refresh_token",
+          "transform": "Encrypt via model; keep old if omitted on refresh",
+          "validation": "Required on initial connection.",
+          "requirement": "conditional",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "api:calendar.token.expires_in"
+          ],
+          "target": "db:calendar_connections.token_expires_at",
+          "transform": "Now + bounded 1–86400 seconds",
+          "validation": "Validated expiry.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "api:google.userinfo.sub",
+            "api:microsoft.me.id"
+          ],
+          "target": "db:calendar_connections.identity_hash",
+          "transform": "SHA-256 provider + colon + stable ID",
+          "validation": "Provider response verified; reconnect same identity.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "runtime:oauth.validated_exchange"
+          ],
+          "target": "db:calendar_connections.status",
+          "transform": "Set connected after successful validation",
+          "validation": "Disconnect clears credentials; failure codes only.",
+          "requirement": "derived",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "runtime:oauth.verifier"
+          ],
+          "target": "api:calendar.authorize.code_challenge",
+          "transform": "Base64url SHA-256 PKCE challenge",
+          "validation": "S256; no verifier sent during authorization.",
+          "requirement": "derived",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "runtime:oauth.state"
+          ],
+          "target": "api:calendar.authorize.state",
+          "transform": "Send state to provider",
+          "validation": "Match hash on callback.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "api:calendar.callback.code"
+          ],
+          "target": "api:calendar.token_request.code",
+          "transform": "Pass authorization code for exchange",
+          "validation": "One-time state verified first.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:calendar_connections.code_verifier"
+          ],
+          "target": "api:calendar.token_request.code_verifier",
+          "transform": "Decrypt for exchange",
+          "validation": "One-time PKCE proof.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:calendar_connections.refresh_token"
+          ],
+          "target": "api:calendar.token_request.refresh_token",
+          "transform": "Decrypt for token refresh",
+          "validation": "Locked connection; only if refresh required.",
+          "requirement": "conditional",
+          "classification": "Restricted"
+        }
+      ]
+    },
+    {
+      "id": "calendar-google-export",
+      "system": "Google Calendar",
+      "direction": "outbound",
+      "version": "1",
+      "authority": "TrustFix job_appointments; remote event is a projection.",
+      "description": "Export owned confirmed/in-progress/finished scheduled visit.",
+      "identity": "Connection + appointment uniquely identifies link; stable event_key identifies owned event.",
+      "validation": "Owner still matches job; positive interval; cancelled job excluded; verify private marker before edit/delete.",
+      "failure": "Auth revocation, conflict, rate limit and transport errors handled by service.",
+      "reconciliation": "Never import external edits; compare desired hash; update/delete owned event when reconciliation runs.",
+      "boundary": "Generic title, UTC slot and authenticated job URL only; no names, address, repair description, attendee or price.",
+      "evidence": [
+        "backend/app/Services/CalendarProvider.php",
+        "backend/app/Services/CalendarSyncService.php"
+      ],
+      "schemas": [],
+      "mappings": [
+        {
+          "source": [
+            "db:job_appointments.starts_at"
+          ],
+          "target": "api:google.event.start.dateTime",
+          "transform": "UTC date-time with Z",
+          "validation": "Valid positive interval, owned scheduled visit.",
+          "requirement": "required",
+          "classification": "Confidential"
+        },
+        {
+          "source": [
+            "db:job_appointments.ends_at"
+          ],
+          "target": "api:google.event.end.dateTime",
+          "transform": "UTC date-time with Z",
+          "validation": "Valid positive interval, owned scheduled visit.",
+          "requirement": "required",
+          "classification": "Confidential"
+        },
+        {
+          "source": [
+            "constant:UTC"
+          ],
+          "target": "api:google.event.start.timeZone",
+          "transform": "Fixed timezone",
+          "validation": "No locale guess.",
+          "requirement": "derived",
+          "classification": "Internal"
+        },
+        {
+          "source": [
+            "constant:UTC"
+          ],
+          "target": "api:google.event.end.timeZone",
+          "transform": "Fixed timezone",
+          "validation": "No locale guess.",
+          "requirement": "derived",
+          "classification": "Internal"
+        },
+        {
+          "source": [
+            "constant:repair_visit_title"
+          ],
+          "target": "api:google.event.summary",
+          "transform": "Fixed TrustFix repair visit title",
+          "validation": "No personal data.",
+          "requirement": "derived",
+          "classification": "Internal"
+        },
+        {
+          "source": [
+            "db:job_appointments.job_id",
+            "runtime:configured_frontend_url"
+          ],
+          "target": "api:google.event.description",
+          "transform": "Build authenticated job workspace URL",
+          "validation": "Trusted deployment URL; no raw repair text.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "constant:private"
+          ],
+          "target": "api:google.event.visibility",
+          "transform": "Fixed event policy",
+          "validation": "Private and busy.",
+          "requirement": "derived",
+          "classification": "Internal"
+        },
+        {
+          "source": [
+            "constant:opaque"
+          ],
+          "target": "api:google.event.transparency",
+          "transform": "Fixed event policy",
+          "validation": "Private and busy.",
+          "requirement": "derived",
+          "classification": "Internal"
+        },
+        {
+          "source": [
+            "db:calendar_event_links.event_key"
+          ],
+          "target": "api:google.event.id",
+          "transform": "Prefix tf to hex key",
+          "validation": "Create only; returned ID must match.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:calendar_event_links.event_key"
+          ],
+          "target": "api:google.event.extendedProperties.private.trustfixKey",
+          "transform": "Set ownership marker",
+          "validation": "Create only; check before mutation.",
+          "requirement": "required",
+          "classification": "Restricted"
+        }
+      ]
+    },
+    {
+      "id": "calendar-microsoft-export",
+      "system": "Microsoft Calendar",
+      "direction": "outbound",
+      "version": "1",
+      "authority": "TrustFix job_appointments; remote event is a projection.",
+      "description": "Export owned confirmed/in-progress/finished scheduled visit.",
+      "identity": "Connection + appointment uniquely identifies link; stable event_key identifies owned event.",
+      "validation": "Owner still matches job; positive interval; cancelled job excluded; verify private marker before edit/delete.",
+      "failure": "Auth revocation, conflict, rate limit and transport errors handled by service.",
+      "reconciliation": "Never import external edits; compare desired hash; update/delete owned event when reconciliation runs.",
+      "boundary": "Generic title, UTC slot and authenticated job URL only; no names, address, repair description, attendee or price.",
+      "evidence": [
+        "backend/app/Services/CalendarProvider.php",
+        "backend/app/Services/CalendarSyncService.php"
+      ],
+      "schemas": [],
+      "mappings": [
+        {
+          "source": [
+            "db:job_appointments.starts_at"
+          ],
+          "target": "api:microsoft.event.start.dateTime",
+          "transform": "UTC date-time without Z; timeZone UTC",
+          "validation": "Valid positive interval, owned scheduled visit.",
+          "requirement": "required",
+          "classification": "Confidential"
+        },
+        {
+          "source": [
+            "db:job_appointments.ends_at"
+          ],
+          "target": "api:microsoft.event.end.dateTime",
+          "transform": "UTC date-time without Z; timeZone UTC",
+          "validation": "Valid positive interval, owned scheduled visit.",
+          "requirement": "required",
+          "classification": "Confidential"
+        },
+        {
+          "source": [
+            "constant:UTC"
+          ],
+          "target": "api:microsoft.event.start.timeZone",
+          "transform": "Fixed timezone",
+          "validation": "No locale guess.",
+          "requirement": "derived",
+          "classification": "Internal"
+        },
+        {
+          "source": [
+            "constant:UTC"
+          ],
+          "target": "api:microsoft.event.end.timeZone",
+          "transform": "Fixed timezone",
+          "validation": "No locale guess.",
+          "requirement": "derived",
+          "classification": "Internal"
+        },
+        {
+          "source": [
+            "constant:repair_visit_title"
+          ],
+          "target": "api:microsoft.event.subject",
+          "transform": "Fixed TrustFix repair visit title",
+          "validation": "No personal data.",
+          "requirement": "derived",
+          "classification": "Internal"
+        },
+        {
+          "source": [
+            "db:job_appointments.job_id",
+            "runtime:configured_frontend_url"
+          ],
+          "target": "api:microsoft.event.body.content",
+          "transform": "Build authenticated job workspace URL",
+          "validation": "Trusted deployment URL; no raw repair text.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "constant:text"
+          ],
+          "target": "api:microsoft.event.body.contentType",
+          "transform": "Fixed event policy or marker identifier",
+          "validation": "Marker on creation only.",
+          "requirement": "derived",
+          "classification": "Internal"
+        },
+        {
+          "source": [
+            "constant:private"
+          ],
+          "target": "api:microsoft.event.sensitivity",
+          "transform": "Fixed event policy or marker identifier",
+          "validation": "Marker on creation only.",
+          "requirement": "derived",
+          "classification": "Internal"
+        },
+        {
+          "source": [
+            "constant:busy"
+          ],
+          "target": "api:microsoft.event.showAs",
+          "transform": "Fixed event policy or marker identifier",
+          "validation": "Marker on creation only.",
+          "requirement": "derived",
+          "classification": "Internal"
+        },
+        {
+          "source": [
+            "constant:microsoft_marker"
+          ],
+          "target": "api:microsoft.event.singleValueExtendedProperties.id",
+          "transform": "Fixed event policy or marker identifier",
+          "validation": "Marker on creation only.",
+          "requirement": "derived",
+          "classification": "Internal"
+        },
+        {
+          "source": [
+            "db:calendar_event_links.event_key"
+          ],
+          "target": "api:microsoft.event.transactionId",
+          "transform": "Format hex key as UUID",
+          "validation": "Create only; retries use same key.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:calendar_event_links.event_key"
+          ],
+          "target": "api:microsoft.event.singleValueExtendedProperties.value",
+          "transform": "Set ownership marker",
+          "validation": "Create only; check before mutation.",
+          "requirement": "required",
+          "classification": "Restricted"
+        }
+      ]
+    },
+    {
+      "id": "calendar-reconciliation",
+      "system": "Calendars",
+      "direction": "bidirectional",
+      "version": "1",
+      "authority": "TrustFix controls desired appointment; provider confirms event identity.",
+      "description": "Claim links and reconcile provider result, state and retry metadata.",
+      "identity": "Unique connection + appointment; random event generation key; remote ID and ownership marker.",
+      "validation": "Connection eligible and owner still valid; marker, no unrelated recurrence/attendees; conditional ETag if available.",
+      "failure": "Retry backoff, known deletion rotates generation; uncertain creation lookup before retirement; reconnect required on authorization failures.",
+      "reconciliation": "Skip unchanged desired hash (not remote audit); delete only owned events no longer desired; uncertain absent creations checked up to one day.",
+      "boundary": "Remote IDs and keys restricted; never pull arbitrary calendar contents.",
+      "evidence": [
+        "backend/app/Services/CalendarProvider.php",
+        "backend/app/Services/CalendarSyncService.php",
+        "backend/app/Models/CalendarEventLink.php"
+      ],
+      "schemas": [],
+      "mappings": [
+        {
+          "source": [
+            "db:calendar_connections.id"
+          ],
+          "target": "db:calendar_event_links.calendar_connection_id",
+          "transform": "Create unique link",
+          "validation": "Owned eligible appointment.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:job_appointments.id"
+          ],
+          "target": "db:calendar_event_links.job_appointment_id",
+          "transform": "Create unique link",
+          "validation": "Owned eligible appointment.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "runtime:random_bytes"
+          ],
+          "target": "db:calendar_event_links.event_key",
+          "transform": "32 hex chars; rotate known deletion",
+          "validation": "Never rotate uncertain create simply to bypass idempotency.",
+          "requirement": "derived",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "api:google.event_result.id",
+            "api:microsoft.event_result.id"
+          ],
+          "target": "db:calendar_event_links.remote_event_id",
+          "transform": "Store verified returned ID; clear on removal",
+          "validation": "Marker verified; Google ID corresponds to key.",
+          "requirement": "conditional",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:job_appointments.starts_at",
+            "db:job_appointments.ends_at",
+            "db:job_appointments.job_id",
+            "runtime:configured_frontend_url"
+          ],
+          "target": "db:calendar_event_links.applied_hash",
+          "transform": "SHA-256 desired start/end/URL JSON after sync",
+          "validation": "Clear on removal; same hash short-circuits.",
+          "requirement": "conditional",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "runtime:calendar.reconciliation_outcome"
+          ],
+          "target": "db:calendar_event_links.status",
+          "transform": "Set synced / removed / retry outcome",
+          "validation": "Use service outcome; never store raw provider response.",
+          "requirement": "conditional",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "runtime:calendar.reconciliation_outcome"
+          ],
+          "target": "db:calendar_event_links.attempts",
+          "transform": "Reset on success or increment failure attempts",
+          "validation": "Use service outcome; never store raw provider response.",
+          "requirement": "conditional",
+          "classification": "Internal"
+        },
+        {
+          "source": [
+            "runtime:calendar.reconciliation_outcome"
+          ],
+          "target": "db:calendar_event_links.last_attempt_at",
+          "transform": "Record create attempt timing",
+          "validation": "Use service outcome; never store raw provider response.",
+          "requirement": "conditional",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "runtime:calendar.reconciliation_outcome"
+          ],
+          "target": "db:calendar_event_links.last_success_at",
+          "transform": "Record successful reconciliation",
+          "validation": "Use service outcome; never store raw provider response.",
+          "requirement": "conditional",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "runtime:calendar.reconciliation_outcome"
+          ],
+          "target": "db:calendar_event_links.retry_at",
+          "transform": "Set defer/retry schedule",
+          "validation": "Use service outcome; never store raw provider response.",
+          "requirement": "conditional",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "runtime:calendar.reconciliation_outcome"
+          ],
+          "target": "db:calendar_event_links.last_error",
+          "transform": "Record bounded error code",
+          "validation": "Use service outcome; never store raw provider response.",
+          "requirement": "conditional",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "runtime:calendar.reconciliation_outcome"
+          ],
+          "target": "db:calendar_connections.last_sync_at",
+          "transform": "Update successful sync time",
+          "validation": "Server clock only.",
+          "requirement": "conditional",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "runtime:calendar.reconciliation_outcome"
+          ],
+          "target": "db:calendar_connections.last_error",
+          "transform": "Clear or store safe code",
+          "validation": "No raw token or provider payload.",
+          "requirement": "conditional",
+          "classification": "Restricted"
+        }
+      ]
+    },
+    {
+      "id": "stripe-refund-reconcile",
+      "system": "Stripe",
+      "direction": "inbound",
+      "version": "1",
+      "authority": "Stripe signed refund/transfer/charge facts; TrustFix local journal and payment state.",
+      "description": "Reconcile full refund, reversal and charge observations to previously completed operations.",
+      "identity": "Receipt ID + bound provider object and installment; full refund success journal unique by payment.",
+      "validation": "Verify expected amount, currency, mode/version, charge, operation ID and metadata; prior refund success required for charge observation.",
+      "failure": "Failed/canceled refund requires reconciliation; conflicting or out-of-order facts fail closed.",
+      "reconciliation": "Only verified succeeded refund marks local payment refunded; pending does not; transfer reversal and charge observation journal separately.",
+      "boundary": "No raw payload outside encrypted inbox; no automatic partial refunds.",
+      "evidence": [
+        "backend/app/Services/ManualPaymentRefundService.php",
+        "backend/app/Services/StripeEventProcessor.php"
+      ],
+      "schemas": [],
+      "mappings": [
+        {
+          "source": [
+            "api:stripe.refund_event.data.object.id",
+            "api:stripe.transfer_event.data.object.id",
+            "api:stripe.charge_event.data.object.id",
+            "db:stripe_operation_processing.stripe_object_id"
+          ],
+          "target": "db:payment_journal_entries.stripe_object_id",
+          "transform": "Record verified refund, reversal or charge reference per event (reversal uses bound trr_ ID)",
+          "validation": "Match prior completed operation and funding charge.",
+          "requirement": "conditional",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:payments.id"
+          ],
+          "target": "db:payment_journal_entries.payment_id",
+          "transform": "Link local payment",
+          "validation": "Lookup via prebound intent/transfer.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:stripe_event_receipts.id"
+          ],
+          "target": "db:payment_journal_entries.stripe_event_receipt_id",
+          "transform": "Link immutable receipt",
+          "validation": "Deduplicate event-specific observations.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "api:stripe.refund_event.data.object.status",
+            "db:payments.id",
+            "db:stripe_event_receipts.id"
+          ],
+          "target": "db:payment_journal_entries.entry_key",
+          "transform": "Successful full refund and completed transfer reversal keyed by payment; pending/failed refund and charge observations keyed by receipt",
+          "validation": "Do not reopen completed refund.",
+          "requirement": "derived",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:payments.amount_cents",
+            "db:payment_installments.platform_fee_cents",
+            "runtime:stripe.refund_event_kind"
+          ],
+          "target": "db:payment_journal_entries.amount_cents",
+          "transform": "Use verified full amount, contractor proceeds or zero as appropriate for journal event",
+          "validation": "Check event-specific terms.",
+          "requirement": "conditional",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "db:payments.currency"
+          ],
+          "target": "db:payment_journal_entries.currency",
+          "transform": "Copy verified currency",
+          "validation": "Check USD terms.",
+          "requirement": "required",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "api:stripe.refund_event.data.object.status"
+          ],
+          "target": "db:payments.status",
+          "transform": "Set refunded only upon verified succeeded refund",
+          "validation": "Requires funded state; pending/failed not refunded.",
+          "requirement": "conditional",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "runtime:server.now",
+            "api:stripe.refund_event.data.object.status"
+          ],
+          "target": "db:payments.refunded_at",
+          "transform": "Record successful refund observation time",
+          "validation": "Set only on successful transition.",
+          "requirement": "conditional",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "api:stripe.refund_event.data.object.status"
+          ],
+          "target": "db:stripe_operation_processing.status",
+          "transform": "Set reconciliation_required for failed/canceled refund",
+          "validation": "No automatic duplicate refund.",
+          "requirement": "conditional",
+          "classification": "Restricted"
+        },
+        {
+          "source": [
+            "api:stripe.refund_event.data.object.status"
+          ],
+          "target": "db:stripe_operation_processing.last_error_code",
+          "transform": "Generate refund failure code",
+          "validation": "Safe bounded status.",
+          "requirement": "conditional",
+          "classification": "Restricted"
+        }
+      ]
+    }
+  ]
+}

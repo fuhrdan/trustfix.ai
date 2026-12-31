@@ -1,0 +1,25 @@
+{
+  "format": "trustfix-integration-evidence-v1",
+  "files": {
+    "backend/app/Http/Controllers/CalendarConnectionController.php": "a23843b684b67e068e6f6996d676027c5b8de7eabea219c904e4f036d84fb721",
+    "backend/app/Http/Controllers/PartnerV2Controller.php": "fa67995d97852e5a1685c37e888181cd23c3bf0c7303ea3ea3c206d0340fefd3",
+    "backend/app/Models/CalendarConnection.php": "722dd6bf58d56e5a0a0756deb8fdf410fe06ff3ab52f955383a88797deea8def",
+    "backend/app/Models/CalendarEventLink.php": "45007bceb664fe348c2fd47fcbcf3c9b56b1987a066361383d2b85ad054abe24",
+    "backend/app/Models/JobAppointment.php": "50dd4df977e364e3b30e480e23941f0991fb216560e11d70e6cbf75cb19a6df5",
+    "backend/app/Services/AppointmentTime.php": "def6f011f25d607de3d7150568a5aa22048ab9681c91a8e323239d6e6be297c0",
+    "backend/app/Services/CalendarProvider.php": "56985cb871c1fc559cd41a4582fd944d012432d7eab5fe84a3da159ce4f13f3b",
+    "backend/app/Services/CalendarSyncService.php": "a8ac0f8659faae5c285d3976e5288c59d74c4a9fd876cc0f449e6f00f7c48e5d",
+    "backend/app/Services/ManualPaymentRefundService.php": "78572e11237f7f05ca3017e2a11ec8329725a221cb6cde5c8bb108dcccf182a0",
+    "backend/app/Services/ManualPaymentReleaseService.php": "173794374d81c993b39038480a1a65f918485155b2e513b72043a855ba138e2c",
+    "backend/app/Services/PaymentAgreementService.php": "ace26328901977edee55a8991d7354c1f678bcc712453557fddddf28e39ef629",
+    "backend/app/Services/PaymentCheckoutReservation.php": "bb27a0664bb1611243b3176dcad57a119819dca2600c2c6a00997e071c23c85f",
+    "backend/app/Services/PaymentCheckoutService.php": "f65805ddd3e32d1fa7c7a7fb51baefdc6a0c88a181ac33f486d2d210658c1b27",
+    "backend/app/Services/PaymentSafetyGuard.php": "e5d4b7f2d6df4509f0f8af666b573f00f477adead571c1115eecd79fa950d4b3",
+    "backend/app/Services/StripeEventInbox.php": "dbb752e059d511a1a77dd1490031d0959de3823778adaabcd3565366fea0a9b6",
+    "backend/app/Services/StripeEventProcessor.php": "1d3faafddacfba733f2fc05494f2bb21b4e97ddbd5b0b42a5f7bb1239799ac22",
+    "backend/app/Services/StripePaymentGateway.php": "9b9712c720916e72c7ff28a7515db9bdba23ab2cbcd95c8d176e8eac60589a63",
+    "backend/app/Services/StripePaymentIntentExecutor.php": "006d3948dea6550bb5966d4c0dbb52f5c9f8039b9a9f9118407cdd3580d1c03d",
+    "backend/app/Services/StripePaymentIntentReconciler.php": "e5780f25135c3f5a28f558a59f256f6f12e76aef628b4fa7416a15d8aa87f1b3",
+    "docs/api/partner-v2.openapi.json": "a02385316f6032e517a7a41006918f57f11e1ffd3aab9670afe4283b13d36e86"
+  }
+}

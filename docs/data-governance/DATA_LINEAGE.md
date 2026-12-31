@@ -29,3 +29,11 @@ Arrow directions describe principal flows, not permission scopes or every route.
 - [Calendar providers](mappings/calendar.md)
 
 For each new integration, record: source owner and contract/version; authentication; incoming fields, transforms, destination and system of record; identifiers and deduplication; validation, failure/retry and reconciliation; classifications; approved retention; sandbox fixture and acceptance evidence. Never store credentials or raw customer payloads in mapping documents.
+
+## Field-level lineage (M6.3.2)
+
+The [integration register](integrations/README.md) expands these diagrams into
+explicit source-to-target field edges. The machine-readable catalog distinguishes
+database columns, API properties, runtime context and server constants; the
+evidence inventory pins reviewed implementation files. See the existing
+provider-specific overview documents above for wider context.
