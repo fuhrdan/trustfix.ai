@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__TRUSTFIX_SCRIPT_HASH__'; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>TrustFix · Data governance dashboard</title>
+<style>
+:root{color-scheme:light;--nav:#142841;--nav-muted:#a8b9d0;--ink:#172b43;--muted:#667589;--blue:#2567b5;--line:#dde5ee;--bg:#f3f6fa;--panel:#fff;--green:#15805f;--amber:#a96112;--red:#b54747;--shadow:0 2px 7px #172b430b;--radius:12px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:14px;line-height:1.45}
+button,input,select{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #77a9eb;outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.shell{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh}
+.sidebar{background:var(--nav);color:white;position:sticky;top:0;height:100vh;padding:27px 17px 21px;display:flex;flex-direction:column;gap:26px}
+.brand{display:flex;align-items:center;gap:12px;padding:0 7px}
+.brandmark{width:38px;height:38px;border-radius:11px;background:#3c78c7;color:#fff;font-weight:800;display:grid;place-items:center;letter-spacing:-1px;font-size:19px}
+.brandname{font-weight:760;font-size:19px;letter-spacing:-.5px}
+.brandline{font-size:11px;color:#b6c5d7}
+.nav{display:flex;flex-direction:column;gap:5px}
+.nav button{border:0;border-radius:7px;text-align:left;background:transparent;color:#d3deed;padding:10px 13px;font-size:13px;font-weight:550;white-space:nowrap}
+.nav button:hover{background:#223a55}
+.nav button[aria-current="page"]{background:#2d5079;color:white;box-shadow:inset 3px 0 #86b9ff}
+.side-footer{margin-top:auto;border-top:1px solid #ffffff20;padding:16px 8px 0;color:var(--nav-muted);font-size:11px}
+.side-footer strong{display:block;color:#e3edf9;margin-bottom:5px;font-size:12px}
+.main{padding:30px 34px 42px;min-width:0;max-width:1720px;width:100%;margin:0 auto}
+.topbar{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:21px}
+.eyebrow{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:11px;letter-spacing:.06em;font-weight:700;text-transform:uppercase;margin-bottom:7px}
+h1,h2,h3,p{margin:0}
+h1{font-size:30px;font-weight:740;line-height:1.18;letter-spacing:-1.05px}
+.sub{color:var(--muted);font-size:13px;margin-top:7px;max-width:790px}
+.top-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid #cdd9e6;border-radius:7px;background:#fff;color:#2d4660;padding:8px 12px;font-size:12px;font-weight:650;white-space:nowrap}
+.btn:hover:not(:disabled){background:#eef5fd;border-color:#9fbbe0}
+.btn.primary{background:#245f9f;border-color:#245f9f;color:#fff}
+.btn.primary:hover:not(:disabled){background:#174d86}
+.scope{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:10px 14px;border:1px solid #cbdbe9;background:#eaf2fa;border-radius:8px;margin-bottom:18px}
+.scope strong{font-size:12px;font-weight:750;color:#244b78}
+.scope span{font-size:12px;color:#506984}
+.scope .digest{font-family:ui-monospace,Consolas,monospace;white-space:nowrap}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:16px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin-bottom:16px}
+.gridwide{display:grid;grid-template-columns:minmax(0,1.23fr) minmax(0,1fr);gap:15px;margin-bottom:16px}
+.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.metric{padding:17px 18px 15px;min-height:112px;display:flex;flex-direction:column;gap:7px}
+.metric-label{font-size:12px;font-weight:650;color:#65758a}
+.metric-value{font-size:29px;line-height:1.1;font-weight:760;letter-spacing:-.9px;font-variant-numeric:tabular-nums}
+.metric-note{font-size:12px;color:var(--muted);margin-top:auto}
+.metric-value.good{color:var(--green)}
+.metric-value.warn{color:var(--amber)}
+.metric-value.bad{color:var(--red)}
+.panel{padding:18px 20px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.panel-head h2,.panel h2{font-size:16px;letter-spacing:-.25px;font-weight:720}
+.panel-note{font-size:12px;color:var(--muted)}
+.panel .panel-note{margin-top:3px}
+.pill{display:inline-flex;align-items:center;max-width:100%;font-size:11px;line-height:1.3;font-weight:680;padding:5px 8px;border-radius:5px;background:#eaf0f7;color:#4c647d;white-space:normal;overflow-wrap:anywhere}
+.pill.good{background:#e6f6ee;color:#116246}
+.pill.warn{background:#fff2db;color:#8e5919}
+.pill.bad{background:#fceaea;color:#a13c37}
+.pill.blue{background:#e8f1fd;color:#245f9f}
+.bar{height:10px;border-radius:5px;background:#e8edf3;display:flex;overflow:hidden}
+.bar div{height:100%;min-width:0}
+.bar .good,.dot.good{background:#23916d}
+.bar .bad,.dot.bad{background:#c66762}
+.bar .warn,.dot.warn{background:#daa650}
+.bar .blue,.dot.blue{background:#477ec9}
+.bar .gray,.dot.gray{background:#b6c4d2}
+.stat-big{font-size:23px;font-weight:750;letter-spacing:-.6px;font-variant-numeric:tabular-nums}
+.stat-caption{font-size:12px;color:var(--muted)}
+.quality-main{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:11px}
+.legend{display:flex;gap:13px;flex-wrap:wrap;margin-top:12px;font-size:11px;color:#53667c}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.dot{width:8px;height:8px;border-radius:2px;display:inline-block;flex-shrink:0}
+.listrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid #ecf0f5}
+.listrow:last-child{border-bottom:0}
+.listrow .label{font-size:12px;color:#3f526a;font-weight:550}
+.listrow strong{font-size:13px;font-variant-numeric:tabular-nums}
+.microbar{height:6px; background:#edf1f6;border-radius:3px;overflow:hidden}
+.microbar span{display:block;background:#5b88c7;height:100%;border-radius:3px}
+.domain-row{display:grid;grid-template-columns:minmax(130px,1.2fr) minmax(60px,1fr) 69px;gap:10px;align-items:center;margin:9px 0}
+.muted{color:var(--muted)}
+.domain-row span:first-child{font-size:12px;color:#3b506a}
+.domain-count{text-align:right;font-size:11px;color:#536b85;font-variant-numeric:tabular-nums}
+.review-item{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid #edf1f5;padding:11px 0}
+.review-item:first-of-type{border-top:0}
+.review-item div{min-width:0}
+.review-item strong{font-size:12px;display:block}
+.review-item p{font-size:11px;color:var(--muted);margin-top:3px}
+.review-item .btn{flex-shrink:0}
+.details{margin-top:14px}
+.details summary{cursor:pointer;font-size:12px;font-weight:650;color:#3a5d85}
+.details pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;background:#f5f7fa;border:1px solid #e4eaf1;padding:10px 12px;border-radius:6px}
+.notice{border-left:3px solid #9bb9de;background:#eef4fb;border-radius:0 7px 7px 0;padding:10px 13px;margin:12px 0;font-size:12px;color:#3e5d80}
+.notice.warn{background:#fff6e5;border-color:#ddab55;color:#865a20}
+.notice.good{background:#eef8f3;border-color:#72bd9f;color:#245f4d}
+.section-title{font-size:15px;font-weight:720;margin:19px 0 9px}
+.table-card{background:white;border:1px solid var(--line);box-shadow:var(--shadow);border-radius:var(--radius);margin-bottom:15px;padding:15px 17px;min-width:0}
+.table-card h2{font-size:16px;margin-bottom:4px;letter-spacing:-.2px}
+.table-card .panel-note{margin-bottom:10px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:11px 0}
+.control{display:flex;flex-direction:column;gap:4px;min-width:115px}
+.control label{font-size:11px;font-weight:650;color:#53657a}
+.control.search{flex:1;min-width:180px}
+.control input,.control select{height:34px;border:1px solid #cdd8e4;border-radius:7px;padding:6px 10px;background:#fff;color:#263c57;min-width:0;width:100%;font-size:12px}
+.table-box{overflow:auto;max-width:100%;border:1px solid #e0e7ef;border-radius:8px;max-height:510px}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:12px;text-align:left}
+thead th{position:sticky;top:0;background:#eef3f8;z-index:1;color:#38526e;font-size:11px;font-weight:700;white-space:nowrap;border-bottom:1px solid #d8e2ee;padding:10px 11px}
+tbody td{border-bottom:1px solid #edf1f5;padding:9px 11px;vertical-align:top;max-width:340px;overflow-wrap:anywhere}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:nth-child(even){background:#f9fbfd}
+tbody tr:hover{background:#eef5fd}
+td.code{font-family:ui-monospace,Consolas,"Liberation Mono",monospace;font-size:11px}
+td.small{white-space:nowrap}
+.rowlink{background:none;border:0;padding:0;text-align:left;font-family:inherit;font-size:inherit;font-weight:650;color:#225e9c;overflow-wrap:anywhere}
+.rowlink:hover{text-decoration:underline}
+.pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;flex-wrap:wrap}
+.pagination .count{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.pagination .pages{display:flex;gap:7px;align-items:center;font-size:12px}
+.pagination .btn{padding:6px 9px}
+.inspector{border:1px solid #d7e4f1;border-radius:8px;padding:12px 14px;margin:10px 0 0;background:#f6f9fc;overflow-wrap:anywhere}
+.inspector h3{font-size:14px;margin:0 0 9px}
+.detailgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 18px}
+.detailgrid dt{font-size:11px;color:var(--muted);font-weight:700}
+.detailgrid dd{margin:2px 0 0;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.empty{text-align:center!important;padding:24px!important;color:#65758a}
+.footer{margin-top:16px;color:#718097;font-size:11px;border-top:1px solid var(--line);padding-top:13px}
+[hidden]{display:none!important}
+@media(max-width:1220px){.main{padding:25px 23px}.shell{grid-template-columns:205px minmax(0,1fr)}.sidebar{padding:22px 13px}.metric{padding:15px 13px}.metric-value{font-size:25px}.gridwide{grid-template-columns:1fr 1fr}}
+@media(max-width:950px){.shell{grid-template-columns:1fr}.sidebar{position:static;height:auto;padding:14px 16px;gap:13px}.nav{flex-direction:row;overflow-x:auto;padding-bottom:3px}.nav button{padding:8px 12px;flex-shrink:0}.side-footer{display:none}.main{padding:21px 17px}.brandline{display:none}.brandmark{width:28px;height:28px;font-size:15px}.brandname{font-size:16px}.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.gridwide,.grid2{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.main{padding:20px 12px}.sidebar{padding:12px}.topbar{flex-direction:column;gap:12px}.top-actions{justify-content:flex-start}.gridwide,.grid2{grid-template-columns:1fr}.scope{align-items:flex-start;flex-direction:column;gap:4px}.metric-value{font-size:24px}.metric{min-height:105px;padding:12px}.panel{padding:14px}.table-card{padding:12px}.detailgrid{grid-template-columns:1fr}.domain-row{grid-template-columns:minmax(100px,1.2fr) minmax(40px,1fr) 65px}h1{font-size:26px}.table-box{max-height:420px}}
+@media print{.shell{display:block}.sidebar,.top-actions,.toolbar,.pagination,.review-item .btn,.footer{display:none!important}.main{max-width:none;padding:0}.table-box{overflow:visible;max-height:none}body{background:white}.card,.panel,.table-card{box-shadow:none;break-inside:avoid}.grid4{grid-template-columns:repeat(4,1fr)}.gridwide,.grid2{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+<div class="brand"><div class="brandmark" aria-hidden="true">TF</div><div><div class="brandname">TrustFix</div><div class="brandline">Data management</div></div></div>
+<nav class="nav" aria-label="Dashboard sections">
+<button type="button" data-page="overview" aria-current="page">Overview</button>
+<button type="button" data-page="dictionary">Data dictionary</button>
+<button type="button" data-page="relationships">Relationships</button>
+<button type="button" data-page="integrations">Integration lineage</button>
+<button type="button" data-page="quality">Data quality</button>
+<button type="button" data-page="governance">Governance</button>
+<button type="button" data-page="reconciliation">Reconciliation</button>
+</nav>
+<div class="side-footer"><strong>Private · Offline report</strong>Schema metadata only. No record access or live provider calls.</div>
+</aside>
+<main class="main">
+<header class="topbar"><div><div class="eyebrow">Data governance <span> / </span> <span id="section-label">Overview</span></div><h1 id="page-title">Data governance overview</h1><p class="sub" id="page-sub">Coverage and review status for one structural metadata snapshot.</p></div><div class="top-actions"><button type="button" class="btn" id="print">Print view</button><button type="button" class="btn primary" id="export-summary">Export summary</button></div></header>
+<div class="scope"><div><strong id="scope-label">OFFLINE SCHEMA SNAPSHOT</strong> <span>· Not a live compliance assessment</span></div><span class="digest" id="digest"></span></div>
+<noscript><p class="notice warn">JavaScript is required for the interactive report. The accompanying CSV and Markdown exports remain available without JavaScript.</p></noscript>
+<div id="app" aria-live="polite"></div>
+<footer class="footer">TrustFix · M6.3.5 metadata dashboard · Structural and synthetic validation only. Treat generated exports as private operational metadata.</footer>
+</main>
+</div>
+<script type="application/json" id="dashboard-data">__TRUSTFIX_METADATA_JSON__</script>
+<script>
+(function(){
+"use strict";
+const data=JSON.parse(document.getElementById("dashboard-data").textContent);
+const S=data.summary,Q=S.quality_counts,G=S.governance,I=S.integration,F=S.fixture_counts;
+const app=document.getElementById("app");
+const N=(x)=>Number(x||0).toLocaleString("en-US");
+const str=(x)=>x===null||x===undefined?"—":Array.isArray(x)?x.join(", "):String(x);
+const elem=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=str(txt);return e;};
+const append=(e,...kids)=>{kids.forEach(k=>e.append(k));return e;};
+const button=(label,fn,cls)=>{let b=elem("button",cls||"btn",label);b.type="button";b.addEventListener("click",fn);return b;};
+const pill=(txt,tone)=>elem("span","pill "+(tone||""),txt);
+const statusTone=(x)=>["PASS","NO_DRIFT"].includes(x)?"good": ["FAIL","MISSING_COLUMN","DRIFT","REVIEW_REQUIRED","review_required"].includes(x)?"bad":["NOT_EVALUATED","NOT_COMPARED","REVIEW","PROPOSED_NOT_ENFORCED","Unclassified","Restricted"].includes(x)?"warn":"blue";
+const status=(x)=>pill(x,statusTone(x));
+const ratio=(n,d)=>d?Math.round(n/d*100):0;
+const metrics=(entries)=>{let box=elem("div","grid4");entries.forEach(([label,value,note,tone])=>{box.append(append(elem("div","card metric"),elem("div","metric-label",label),elem("div","metric-value "+(tone||""),value),elem("div","metric-note",note)));});return box;};
+const panel=(title,note)=>{let p=elem("section","panel"),h=append(elem("div"),elem("h2","",title));if(note)h.append(elem("p","panel-note",note));p.append(append(elem("div","panel-head"),h));return p;};
+const listrow=(name,value)=>append(elem("div","listrow"),elem("span","label",name),typeof value==="string"?elem("strong","",value):value);
+const notice=(message,tone)=>elem("p","notice "+(tone||""),message);
+function bar(parts){const b=elem("div","bar"),sum=parts.reduce((n,p)=>n+p[0],0);b.setAttribute("role","img");b.setAttribute("aria-label",parts.map(p=>N(p[0])+" "+p[2]).join(", "));parts.forEach(([n,tone])=>{const seg=elem("div",tone);seg.style.width=(sum?n/sum*100:0)+"%";b.append(seg);});return b;}
+function legend(parts){let e=elem("div","legend");parts.forEach(([n,tone,label])=>e.append(append(elem("span"),elem("i","dot "+tone),document.createTextNode(N(n)+" "+label))));return e;}
+const fileDownload=(name,mime,content)=>{const blob=new Blob([content],{type:mime});const url=URL.createObjectURL(blob);const a=elem("a");a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+const csvCell=(value)=>{let s=str(value);if(/^[\s]*[=+\-@]/.test(s)||/^[\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
+function exportRows(name,rows,cols){fileDownload(name,"text/csv;charset=utf-8",cols.map(c=>csvCell(c.label)).join(",")+"\r\n"+rows.map(r=>cols.map(c=>csvCell(r[c.key])).join(",")).join("\r\n")+"\r\n");}
+const column=(key,label,style="")=>({key,label,style});
+function detail(title,row,entries){const box=elem("div","inspector");box.append(elem("h3","",title));const dl=elem("dl","detailgrid");entries.forEach(([label,key])=>{if(row[key]!==undefined&&row[key]!==""&&row[key]!==null)dl.append(append(elem("div"),elem("dt","",label),elem("dd","",row[key])));});box.append(dl);return box;}
+let tableID=0;
+function tableView(title,note,rows,cols,options={}){
+ const card=elem("section","table-card");card.append(elem("h2","",title));if(note)card.append(elem("p","panel-note",note));
+ const toolbar=elem("div","toolbar"),searchbox=elem("div","control search");const id="search-"+(++tableID),label=elem("label","","Search "+title.toLowerCase());label.htmlFor=id;
+ const search=elem("input");search.id=id;search.type="search";search.placeholder=options.placeholder||"Search terms, identifiers, descriptions";search.autocomplete="off";searchbox.append(label,search);toolbar.append(searchbox);
+ const selectors=[];
+ (options.filters||[]).forEach(([key,labelText])=>{let d=elem("div","control"),sel=elem("select"),lab=elem("label","",labelText);sel.id="filter-"+(++tableID);lab.htmlFor=sel.id;let op=elem("option","","All");op.value="";sel.append(op);Array.from(new Set(rows.map(r=>str(r[key])))).sort().forEach(v=>{let o=elem("option","",v);o.value=v;sel.append(o);});d.append(lab,sel);toolbar.append(d);selectors.push([key,sel]);});
+ const download=button("Export filtered CSV",()=>exportRows(options.filename||"trustfix-report.csv",filtered,cols),"btn");toolbar.append(download);card.append(toolbar);
+ const tableBox=elem("div","table-box"),table=elem("table"),head=elem("thead"),tr=elem("tr"),body=elem("tbody");tableBox.tabIndex=0;tableBox.setAttribute("aria-label",title+" table");
+ cols.forEach(c=>{let th=elem("th","",c.label);th.scope="col";tr.append(th);});head.append(tr);table.append(head,body);tableBox.append(table);card.append(tableBox);
+ const footer=elem("div","pagination"),count=elem("span","count"),pages=elem("div","pages"),pageText=elem("span");count.setAttribute("aria-live","polite");let page=0,filtered=[],size=options.pageSize||25,previous=button("Previous",()=>{page--;draw();}),next=button("Next",()=>{page++;draw();});pages.append(previous,pageText,next);footer.append(count,pages);card.append(footer);
+ const inspect=elem("div");if(options.detail){inspect.setAttribute("aria-live","polite");inspect.append(append(elem("div","inspector"),elem("p","muted","Select an identifier to inspect its details.")));card.append(inspect);}
+ function filter(){const q=search.value.trim().toLowerCase();filtered=rows.filter(r=>(!q||q.split(/\s+/).every(term=>Object.values(r).map(str).join(" ").toLowerCase().includes(term)))&&selectors.every(([k,s])=>!s.value||str(r[k])===s.value));page=0;draw();}
+ function draw(){body.replaceChildren();let total=Math.max(1,Math.ceil(filtered.length/size));page=Math.min(Math.max(page,0),total-1);
+  filtered.slice(page*size,(page+1)*size).forEach(r=>{let row=elem("tr");cols.forEach((c,i)=>{const td=elem("td",c.style);let v=r[c.key];if(i===0&&options.detail){td.append(button(str(v),()=>{inspect.replaceChildren(detail(str(v),r,options.detail));},"rowlink"));}else if(c.style==="status"){td.append(status(str(v)));}else{td.textContent=str(v);}row.append(td);});body.append(row);});
+  if(!filtered.length){let row=elem("tr"),td=elem("td","empty","No matching results");td.colSpan=cols.length;row.append(td);body.append(row);}
+  count.textContent=N(filtered.length)+" of "+N(rows.length)+" results";pageText.textContent="Page "+(page+1)+" of "+total;previous.disabled=page<=0;next.disabled=page>=total-1;download.disabled=filtered.length===0;
+ }
+ search.addEventListener("input",filter);selectors.forEach(([_,sel])=>sel.addEventListener("change",filter));filter();return card;
+}
+const fieldCols=[column("table","Table","code"),column("column","Field","code"),column("type","SQL type","code"),column("nullable","Nullable"),column("domain","Domain"),column("effective_classification","Handling","status"),column("description","Definition")];
+const fieldDetails=[["Field","column"],["SQL type","type"],["Nullable","nullable"],["Declared key","key"],["Physical references","references"],["Business definition","description"],["Table context","table_description"],["Proposed owner","owner_proposed"],["Field classification","classification_proposed"],["Effective handling","effective_classification"],["Source","source"],["Rule","quality_rule"],["Annotation","annotation_status"],["Retention profile","retention_profile"],["Sensitive override","field_override"]];
+const titles={
+ overview:["Overview","Data governance overview","Coverage and review status for one structural metadata snapshot."],
+ dictionary:["Data dictionary","Data dictionary","Search actual observed columns, proposed definitions, classifications and physical SQL types."],
+ relationships:["Relationships","Physical relationships","Declared foreign keys from the snapshot; no inferred cardinalities or cross-schema targets."],
+ integrations:["Integration lineage","Integration lineage","Source-reviewed contract mappings and physical reference coverage. No provider acceptance inferred."],
+ quality:["Data quality","Quality controls","Structural controls and synthetic predicate tests are distinct from actual record-level quality."],
+ governance:["Governance","Governance & stewardship","Proposed responsibilities, handling, retention review and access boundaries; not enacted policy."],
+ reconciliation:["Reconciliation","Metadata reconciliation","Review detected metadata exceptions and optional same-environment schema differences."]
+};
+function open(page){if(!titles[page])return;document.getElementById("section-label").textContent=titles[page][0];document.getElementById("page-title").textContent=titles[page][1];document.getElementById("page-sub").textContent=titles[page][2];document.querySelectorAll(".nav button").forEach(b=>{if(b.dataset.page===page)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});app.replaceChildren();pages[page]();window.scrollTo(0,0);}
+function review(name,description,label,target,tone){const a=append(elem("div"),elem("strong","",name),elem("p","",description));return append(elem("div","review-item"),a,pill(label,tone),button("View",()=>open(target),"btn"));}
+function overview(){
+ app.append(metrics([
+ ["Observed tables & views",N(S.tables),N(S.relationships)+" declared foreign keys",""],
+ ["Dictionary coverage",N(S.annotated)+"/"+N(S.fields),N(ratio(S.annotated,S.fields))+"% annotated",S.annotation_gaps?"bad":"good"],
+ ["Structural quality",N(Q.PASS)+"/"+N((Q.PASS||0)+(Q.FAIL||0)),N(Q.FAIL)+" failed · "+N(Q.NOT_EVALUATED)+" logical deferred",Q.FAIL?"bad":"good"],
+ ["Governance coverage",N(G.covered_fields)+"/"+N(S.fields),N(G.covered_tables)+" of "+N(S.tables)+" tables",G.covered_fields!==S.fields?"bad":"good"]]));
+ let q=panel("Quality control status","Metadata constraints and fixture validation");
+ const parts=[[Q.PASS||0,"good","structural passed"],[Q.FAIL||0,"bad","structural failed"],[Q.NOT_EVALUATED||0,"warn","record not evaluated"]];
+ q.append(append(elem("div","quality-main"),elem("div","stat-big",N(Q.PASS)+" structural passes"),elem("div","stat-caption",N((Q.PASS||0)+(Q.FAIL||0)+(Q.NOT_EVALUATED||0))+" rules")));
+ q.append(bar(parts),legend(parts),listrow("Synthetic predicate validation",pill(N(F.PASS)+"/"+N((F.PASS||0)+(F.FAIL||0))+" passed",F.FAIL?"bad":"good")),
+          listrow("Synthetic cases",N(S.fixture_cases)),listrow("Actual record quality",status("NOT_EVALUATED")));
+ let r=panel("Review status","Evaluation gaps are not passes");
+ r.append(review("Metadata exceptions","Dictionary, governance, constraints, lineage and drift",N(S.exception_count)+" review items","reconciliation",S.exception_count?"bad":"good"),
+          review("Schema comparison",S.schema_comparison.status==="NOT_COMPARED"?"No prior snapshot supplied":"Comparable metadata only",S.schema_comparison.status,"reconciliation",S.schema_comparison.status==="NO_DRIFT"?"good":"warn"),
+          review("Retention & access approval","Proposed roles and policies; not enforced","Pending","governance","warn"));
+ app.append(append(elem("div","grid2"),q,r));
+ let d=panel("Domain coverage","Annotated fields / observed fields"),max=Math.max(1,...data.domains.map(x=>x.fields));
+ data.domains.forEach(x=>{const b=elem("div","microbar"),fill=elem("span");fill.style.width=(x.fields/max*100)+"%";b.append(fill);d.append(append(elem("div","domain-row"),elem("span","",x.domain),b,elem("span","domain-count",N(x.annotated)+"/"+N(x.fields))));});
+ let i=panel("Integration lineage","Source-reviewed catalog · physical mapped columns");
+ i.append(append(elem("div","quality-main"),elem("div","stat-big",N(I.flows)+" flows"),elem("div","stat-caption",N(I.mappings)+" mappings")));
+ i.append(bar([[I.observed_mapped_columns,"blue","observed mapped columns"],[I.missing_mapped_columns,"bad","missing mapped columns"]]),
+          legend([[I.observed_mapped_columns,"blue","present"],[I.missing_mapped_columns,"bad","missing"]]),
+          listrow("Mapped DB columns",N(I.database_columns)),listrow("Pinned source files",N(I.source_files)),
+          listrow("OpenAPI coverage checks",N(I.openapi_schemas)),listrow("Live provider acceptance",status("NOT_EVALUATED")));
+ app.append(append(elem("div","gridwide"),d,i));
+ let c=panel("Effective handling","Table and field classification; unknown fields handled as Restricted");
+ ["Public","Internal","Confidential","Restricted"].forEach(x=>c.append(listrow(x,N(S.effective_handling[x]))));
+ let g=panel("Stewardship register","Proposed governance design");
+ g.append(listrow("Retention profiles",N(G.catalog.retention_profiles)),listrow("Sensitive field controls",N(G.catalog.field_controls)),
+          listrow("Access review routes",N(G.catalog.access_routes)),listrow("Copy surfaces",N(G.catalog.copy_surfaces)),
+          listrow("Source candidates not observed",N(G.candidate_fields_not_observed)));
+ app.append(append(elem("div","grid2"),c,g));
+ let p=panel("Provenance","Canonical metadata and source catalog fingerprints");p.append(listrow("Migration source inventory",N(S.migration_count)+" validated"));
+ const de=elem("details","details"),pre=elem("pre","", "Snapshot: "+S.schema_comparison.current_sha256+"\n"+Object.entries(S.source_hashes).map(([k,v])=>k+": "+v).join("\n"));de.append(elem("summary","","View evidence digests"),pre);p.append(de);app.append(p);
+}
+function dictionary(){
+ app.append(metrics([["Observed fields",N(S.fields),N(S.tables)+" tables/views",""],["Defined & classified",N(S.annotated),N(ratio(S.annotated,S.fields))+"% of observed fields","good"],["Review required",N(S.annotation_gaps),"Unknown fields default to Restricted",S.annotation_gaps?"bad":"good"],["Source candidates absent",N(G.candidate_fields_not_observed),"Not automatically errors",""]]));
+ app.append(tableView("Observed columns","Search definitions, field names, SQL types and governance metadata.",data.fields,fieldCols,{filters:[["domain","Domain"],["effective_classification","Handling"],["annotation_status","Annotation"]],detail:fieldDetails,filename:"trustfix-dictionary.csv"}));
+ app.append(tableView("Table catalog","Observed table/view structures only.",data.tables,[column("name","Table / view","code"),column("domain","Domain"),column("kind","Kind"),column("fields","Columns"),column("indexes","Indexes"),column("foreign_keys","FKs"),column("classification","Classification","status"),column("description","Purpose")],{filters:[["domain","Domain"]],filename:"trustfix-table-catalog.csv"}));
+}
+function relationships(){
+ app.append(notice("These are declared physical foreign keys (child → parent). External schema identifiers are redacted. A missing relationship does not prove authorization is absent or imply any data cardinality."));
+ app.append(tableView("Declared foreign keys",N(data.relationships.length)+" physical key relationships.",data.relationships,[column("child","Child table","code"),column("source","Child columns","code"),column("parent","Parent","code"),column("target","Target columns","code"),column("delete_rule","Delete rule"),column("update_rule","Update rule"),column("key","Constraint","code")],{filters:[["delete_rule","Delete rule"],["child","Child table"]],filename:"trustfix-relationships.csv"}));
+}
+function integrations(){
+ app.append(metrics([["Contract flows",N(I.flows),"Source-reviewed catalog",""],["Field mappings",N(I.mappings),"Directional contract mappings",""],["Mapped DB columns",N(I.observed_mapped_columns)+"/"+N(I.database_columns),N(I.missing_mapped_columns)+" missing",I.missing_mapped_columns?"bad":"good"],["Live provider acceptance","Not evaluated","No provider requests","warn"]]));
+ app.append(tableView("Integration contracts","Select a flow to see validation, evidence boundary and reconciliation guidance.",data.flows,[column("id","Flow","code"),column("system","System"),column("direction","Direction"),column("mapping_count","Mappings"),column("schema_status","Metadata status","status"),column("description","Purpose")],{detail:[["System","system"],["Version","version"],["Authority","authority"],["Identity","identity"],["Validation","validation"],["Failure handling","failure"],["Reconciliation","reconciliation"],["Data boundary","boundary"],["Evidence files","evidence"],["Missing columns","missing_columns"]],filters:[["system","System"],["schema_status","Metadata status"]],filename:"trustfix-contracts.csv"}));
+ app.append(tableView("Source-to-target mappings","Database references are compared with this snapshot; API-only mapping rows are not physical tests.",data.mappings,[column("flow","Flow","code"),column("source","Source","code"),column("target","Target","code"),column("classification","Classification","status"),column("physical_status","Metadata status","status"),column("transform","Transformation")],{filters:[["flow","Flow"],["physical_status","Metadata status"]],detail:[["System","system"],["Direction","direction"],["Source","source"],["Target","target"],["Transformation","transform"],["Validation","validation"],["Requirement","requirement"],["Classification","classification"],["Missing columns","missing_columns"]],filename:"trustfix-mappings.csv"}));
+}
+function quality(){
+ app.append(metrics([["Structural passed",N(Q.PASS),"Observed schema constraints","good"],["Structural failed",N(Q.FAIL),"Review before operation",Q.FAIL?"bad":"good"],["Logical not evaluated",N(Q.NOT_EVALUATED),"No actual row queries","warn"],["Synthetic fixtures",N(F.PASS)+"/"+N((F.PASS||0)+(F.FAIL||0)),N(S.fixture_cases)+" specimen cases",F.FAIL?"bad":"good"]]));
+ app.append(notice("A PASS for a synthetic predicate tests the rule against artificial inputs. It is not evidence that real customer records satisfy the rule.","warn"));
+ app.append(tableView("Control register","Inspect rule rationale, referenced fields and pinned evidence.",data.quality,[column("id","Rule","code"),column("table","Table","code"),column("kind","Kind"),column("status","Metadata / record","status"),column("fixture_status","Synthetic","status"),column("description","Rule")],{filters:[["status","Metadata / record"],["kind","Kind"]],detail:[["Table","table"],["Fields","columns"],["Rule","description"],["Evidence path","evidence"],["Metadata/record status","status"],["Synthetic status","fixture_status"],["Synthetic cases","fixture_cases"]],filename:"trustfix-quality-controls.csv"}));
+}
+function governance(){
+ app.append(notice("PROPOSED_NOT_ENFORCED. All role appointments and policy approvals are pending. No actual access rights, retention deadlines or disposition are granted.","warn"));
+ app.append(metrics([["Covered tables",N(G.covered_tables)+"/"+N(S.tables),"Observed tables/views","good"],["Retention profiles",N(G.catalog.retention_profiles),"Candidate review proposals",""],["Sensitive field controls",N(G.catalog.field_controls),N(G.observed_field_overrides)+" observed overrides",""],["Access routes",N(G.catalog.access_routes),"Proposed, not granted",""]]));
+ app.append(tableView("Observed table responsibilities","Select a table to see its proposed owner, steward and retention review.",data.governance,[column("table","Table","code"),column("domain","Domain"),column("owner_label","Owner"),column("steward_label","Steward"),column("covered_fields","Fields covered"),column("retention_label","Retention profile")],{detail:[["Owner","owner_label"],["Steward","steward_label"],["Environment scope","environment_scope"],["Fields observed","observed_fields"],["Fields covered","covered_fields"],["Retention profile","retention_label"],["Review trigger","review_trigger"],["Candidate days (TBD if absent)","candidate_days"],["Proposed disposition","disposition"],["Review requirements","review_requirements"],["Policy","policy_status"]],filters:[["domain","Domain"],["retention_profile","Profile"]],filename:"trustfix-responsibilities.csv"}));
+ app.append(tableView("Retention proposals","Candidate review windows are not effective retention periods.",data.retention_profiles.map(r=>({...r,candidate_days_after_trigger:r.candidate_days_after_trigger===null?"TBD":r.candidate_days_after_trigger})),[column("id","Profile","code"),column("label","Name"),column("candidate_days_after_trigger","Candidate days"),column("disposition","Disposition"),column("trigger","Proposed trigger")],{detail:[["Profile","label"],["Trigger","trigger"],["Candidate days","candidate_days_after_trigger"],["Rationale","rationale"],["Proposed disposition","disposition"],["Requirements","review_requirements"],["Approval","approval_status"]],filename:"trustfix-retention-proposals.csv"}));
+ app.append(tableView("Access review routes","Workflow proposals, not a permissions matrix or authorization audit.",data.access_routes,[column("domain","Domain"),column("role_label","Role"),column("scope","Scope"),column("operations","Operation types"),column("purpose","Purpose")],{filters:[["domain","Domain"],["scope","Scope"]],filename:"trustfix-access-routes.csv"}));
+ app.append(tableView("Data copy surfaces","Proposed review inventory; deployment or external copy existence not verified.",data.copy_surfaces,[column("id","Surface","code"),column("scope","Scope"),column("owner_label","Proposed owner"),column("flow_count","Mapped flows"),column("review","Review")],{filename:"trustfix-copy-surfaces.csv"}));
+}
+function reconciliation(){
+ const cmp=data.comparison;
+ app.append(metrics([["Review items",N(S.exception_count),"Counts by condition, not unique incidents",S.exception_count?"bad":"good"],["Schema comparison",cmp.status==="NOT_COMPARED"?"Not compared":cmp.status==="NO_DRIFT"?"No drift":"Drift detected",cmp.status==="NOT_COMPARED"?"Prior snapshot not supplied":"Captured metadata only",cmp.status==="NO_DRIFT"?"good":"warn"],["Added / removed",cmp.status==="NOT_COMPARED"?"—":N(cmp.counts.ADDED)+"/"+N(cmp.counts.REMOVED),"Structural differences",""],["Changed",cmp.status==="NOT_COMPARED"?"—":N(cmp.counts.CHANGED),"Structural differences",""]]));
+ let p=panel("Snapshot comparison","Compare only independently captured snapshots of the same environment.");
+ p.append(notice(cmp.scope,cmp.status==="NO_DRIFT"?"good":"warn"),listrow("Current SHA-256",elem("code","muted",cmp.current_sha256.slice(0,16)+"…")),listrow("Baseline SHA-256",elem("code","muted",cmp.baseline_sha256?cmp.baseline_sha256.slice(0,16)+"…":"Not provided")));
+ if(cmp.status==="NOT_COMPARED")p.append(elem("p","panel-note","To compare, regenerate the dashboard with an explicit --baseline prior-schema.json. No drift conclusion has been made."));
+ else if(cmp.baseline_sha256===cmp.current_sha256)p.append(elem("p","panel-note","Canonical snapshots are identical; this does not independently establish capture freshness."));
+ app.append(p);
+ if(cmp.changes.length)app.append(tableView("Structural differences","Additions, removals and modifications identified by the existing schema comparison.",cmp.changes,[column("kind","Change"),column("detail","Metadata difference")],{filters:[["kind","Change"]],filename:"trustfix-schema-drift.csv"}));
+ app.append(tableView("Reconciliation review queue",S.exception_count?"Review metadata differences before promoting a release. No automatic remediation.":"No review items detected by the evaluated controls. Actual record quality and compliance remain unevaluated.",data.exceptions,[column("category","Category"),column("reference","Reference","code"),column("detail","Review item"),column("status","Status","status")],{filters:[["category","Category"]],filename:"trustfix-reconciliation.csv"}));
+}
+const pages={overview,dictionary,relationships,integrations,quality,governance,reconciliation};
+document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>open(b.dataset.page)));
+document.getElementById("scope-label").textContent=data.source_kind==="SYNTHETIC_FIXTURE"?"SYNTHETIC FIXTURE — DEVELOPMENT ONLY":"OFFLINE SCHEMA SNAPSHOT";
+document.getElementById("digest").textContent="SHA-256 "+S.schema_comparison.current_sha256.slice(0,12)+"…";
+document.getElementById("print").addEventListener("click",()=>window.print());
+document.getElementById("export-summary").addEventListener("click",()=>fileDownload("trustfix-dashboard-summary.json","application/json;charset=utf-8",JSON.stringify({format:"trustfix-dashboard-summary-v1",source_kind:data.source_kind,summary:S},null,2)+"\n"));
+open("overview");
+})();
+</script>
+</body>
+</html>

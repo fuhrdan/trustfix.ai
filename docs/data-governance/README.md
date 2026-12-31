@@ -78,3 +78,11 @@ See [quality register](quality/README.md) for offline schema audit, synthetic lo
 ## M6.3.4 stewardship and retention
 
 See the [governance register](stewardship/README.md) and [lifecycle review](stewardship/LIFECYCLE_AND_RETENTION.md) for proposed responsibilities, access review, sensitive field handling, retention and copy-surface coverage. The offline governance audit and CI tests do not appoint roles, enact policy or modify operational records.
+
+## M6.3.5 metadata dashboard and reconciliation
+
+See the [offline dashboard](dashboard/README.md) for private, interactive
+reporting across the dictionary, lineage, quality and governance registers.
+The tool evaluates structural coverage from one supplied metadata snapshot,
+reports exceptions, and optionally compares a prior same-environment snapshot.
+It does not access database records, contact providers, or enforce policies.
