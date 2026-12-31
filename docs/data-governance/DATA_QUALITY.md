@@ -15,3 +15,7 @@ Initial controls are design rules, not a claim that all production records curre
 | Operations | Deployment migration source & observed schema reviewed | CI hash inventory plus same-environment compare |
 
 Proposed metrics: annotation coverage by physical columns; unresolved definitions; unclassified fields; unexpected physical drift; integration failure/retry counts; duplicate/orphan exceptions in approved test environments. Baseline actual counts after staging capture, not from migration guesses. Data stewards review exceptions before promotion. Where a rule is not a database constraint, an application test or reconciliation may be needed.
+
+## Executable controls (M6.3.3)
+
+The [quality register](quality/README.md) defines explicit source-pinned structural checks and synthetic logical predicates. Run it against a private metadata snapshot; a successful synthetic test does not certify record quality, financial reconciliation, authorization or provider operation.
